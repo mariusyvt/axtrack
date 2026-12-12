@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AuthProvider } from "@/context/AuthContext";
 import { FeedbackProvider } from "@/context/FeedbackContext";
 import { WorkoutSessionProvider } from "@/context/WorkoutSessionContext";
+import { RestTimerProvider } from "@/context/RestTimerContext";
 import { useAuth } from "@/hooks/useAuth";
 import BottomNavbar, { isBottomNavHidden } from "@/components/BottomNavbar";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -34,7 +35,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <FeedbackProvider>
             <AuthProvider>
                 <WorkoutSessionProvider>
-                    <LayoutContent>{children}</LayoutContent>
+                    <RestTimerProvider>
+                        <LayoutContent>{children}</LayoutContent>
+                    </RestTimerProvider>
                 </WorkoutSessionProvider>
             </AuthProvider>
         </FeedbackProvider>

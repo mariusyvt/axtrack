@@ -47,6 +47,38 @@
     gap: $spacing-3;
   }
 
+  // Barre d'outils fixe (retour, options, avatar) une fois l'en-tête sorti par le haut.
+  &__compact {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: $z-sticky;
+    padding: $safe-top 0 $spacing-3;
+    background: $secondary;
+    border-radius: 0 0 $radius-xl $radius-xl;
+    box-shadow: 0 8px 24px rgba(255, 52, 0, 0.18);
+    animation: fade-in 150ms ease;
+
+    .exercise-carousel__toolbar {
+      position: relative;
+    }
+  }
+
+  // Centré entre le bouton retour (40px) et les actions (2 × 40px).
+  &__compact-title {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translate(-50%, 50%);
+    max-width: calc(100% - 2 * (#{$page-padding} + 80px + #{$spacing-3}));
+    font-size: $text-md;
+    font-weight: $weight-black;
+    text-transform: uppercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
   // Boutons ronds sombres translucides sur fond orange.
   &__btn {
     width: 40px;

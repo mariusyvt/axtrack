@@ -46,6 +46,7 @@
     ├── context/
     │   ├── AuthContext.tsx           utilisateur courant, login, logout, setUser
     │   ├── WorkoutSessionContext.tsx séance en cours et chrono (localStorage)
+    │   ├── RestTimerContext.tsx      minuteur de repos global (localStorage)
     │   └── FeedbackContext.tsx       confirm(), alert(), prompt(), toast()
     ├── hooks/                        useAuth, useFeedback, useWorkoutSession, useWorkouts,
     │                                 useWorkout, useExercise, useCategories, useCheckedSets,
@@ -82,6 +83,7 @@ Les mutations fréquentes (poids et reps d'une série) sont **optimistes** :
 | Clé `localStorage` | Contenu |
 |---|---|
 | `axtrack.active-session` | `{ workoutId, startedAt, … }` de la séance en cours |
+| `axtrack.rest-timer` | `{ exerciseId, durationSeconds, endAt }` du repos en cours |
 | `axtrack.checked.<exerciseId>` | ids des séries cochées |
 | `axtrack.install-prompt.dismissed-at` | horodatage du dernier « Plus tard » de la feuille d'installation (conservé à la déconnexion) |
 

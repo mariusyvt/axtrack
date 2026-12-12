@@ -2,24 +2,20 @@
 
 import { Hourglass, Play, Square } from "lucide-react";
 import { useRestTimer } from "@/hooks/useRestTimer";
-import { useFeedback } from "@/hooks/useFeedback";
 import { formatSetDuration } from "@/utils/format.utils";
 import { getRestProgress } from "@/utils/rest-timer.utils";
 import { hapticTap } from "@/utils/haptics.utils";
 import IconBox from "@/components/ui/IconBox";
 
 interface RestTimerProps {
+    exerciseId: number;
     /** Temps de repos de l'exercice (secondes). */
     durationSeconds: number;
 }
 
-/** Carte du minuteur de repos : lancer / arrêter, décompte et vibration à la fin. */
-export default function RestTimer({ durationSeconds }: RestTimerProps) {
-    const { toast } = useFeedback();
-    const { running, remaining, start, stop } = useRestTimer(durationSeconds, () => {
-        if (typeof navigator !== "undefined") navigator.vibrate?.([200, 100, 200]);
-        toast("Repos terminé");
-    });
+/** Carte du minuteur de repos : lancer / arrêter et décompte (vibration et toast de fin gérés par `RestTimerProvider`). */
+export default function RestTimer({ exerciseId, durationSeconds }: RestTimerProps) {
+    const { running, remaining, total, start, stop } = useRestTimer(exerciseId, durationSeconds);
 
     const toggle = () => {
         hapticTap();
@@ -49,7 +45,7 @@ export default function RestTimer({ durationSeconds }: RestTimerProps) {
             <span
                 className="rest-timer__progress"
                 aria-hidden="true"
-                style={{ transform: `scaleX(${running ? getRestProgress(remaining, durationSeconds) : 0})` }}
+                style={{ transform: `scaleX(${running ? getRestProgress(remaining, total) : 0})` }}
             />
         </div>
     );

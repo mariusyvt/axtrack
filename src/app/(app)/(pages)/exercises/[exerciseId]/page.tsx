@@ -291,7 +291,7 @@ export default function ExerciseDetailPage() {
             />
 
             <div className="page-shell exercise-detail__body">
-                {exercise.rest_seconds ? <RestTimer durationSeconds={exercise.rest_seconds} /> : null}
+                {exercise.rest_seconds ? <RestTimer exerciseId={exercise.id} durationSeconds={exercise.rest_seconds} /> : null}
 
                 <Section title="Séries" aside={`${doneCount}/${groups.length}`}>
                     <div className="set-table" aria-busy={busy}>

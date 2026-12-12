@@ -34,6 +34,7 @@ const clearLocalData = () => {
     clearServiceWorkerCaches();
     clearAllCheckedSets();
     removeKey(STORAGE_KEYS.activeSession);
+    removeKey(STORAGE_KEYS.restTimer);
     // Caches mémoire au niveau module : la déconnexion ne recharge pas la page.
     invalidateWorkoutsCache();
     invalidateCategoriesCache();

@@ -109,3 +109,4 @@ Le mode sombre de Samsung Internet (et le « dark mode forcé » de certains nav
 - Un **seul** `setInterval` d'une seconde, dans le provider, tourne seulement pendant une séance active.
 - « Terminer » fige le chrono (`finish()`) avant le récapitulatif. « Valider » remet tout à zéro, séries cochées comprises.
 - Les séries cochées sont stockées par exercice (`axtrack.checked.<id>`).
+- Le minuteur de repos est global (`RestTimerContext`, `axtrack.rest-timer` = `{ exerciseId, durationSeconds, endAt }`). Il continue quand on quitte la page de l'exercice, par exemple pour lancer la séance, et après un rechargement. La vibration et le toast « Repos terminé » partent depuis n'importe quelle page. Un repos déjà fini à la réouverture est oublié sans alerte.

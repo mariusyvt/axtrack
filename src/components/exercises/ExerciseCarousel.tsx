@@ -31,9 +31,11 @@ const THEME_COLOR = "#FF3400";
 /** En-tête orange à 2 pages : infos de l'exercice puis réglages machine. */
 export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, showTimer }: ExerciseCarouselProps) {
     const sectionRef = useRef<HTMLElement>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
     const trackRef = useRef<HTMLDivElement>(null);
     const [page, setPage] = useState(0);
     const [headerVisible, setHeaderVisible] = useState(true);
+    const [compact, setCompact] = useState(false);
 
     // La bande orange de la barre de statut disparaît quand l'en-tête est passé dessous.
     useEffect(() => {
@@ -44,6 +46,23 @@ export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, s
         });
         observer.observe(el);
         return () => observer.disconnect();
+    }, []);
+
+    // Barre compacte fixe dès que la barre d'outils passe sous la bande de la barre de statut.
+    useEffect(() => {
+        const update = () => {
+            const toolbar = toolbarRef.current;
+            if (!toolbar) return;
+            const statusBarHeight = document.querySelector(".status-bar")?.getBoundingClientRect().height ?? 0;
+            setCompact(toolbar.getBoundingClientRect().top < statusBarHeight);
+        };
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        return () => {
+            window.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+        };
     }, []);
 
     // theme-color orange tant que l'en-tête est affiché (Android, iOS < 26).
@@ -71,8 +90,18 @@ export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, s
 
     return (
         <section ref={sectionRef} className="exercise-carousel" aria-roledescription="carrousel" aria-label="Informations de l'exercice">
-            <div className="exercise-carousel__status-bar" aria-hidden="true" hidden={!headerVisible} />
-            <div className="exercise-carousel__toolbar">{toolbar}</div>
+            <div className="exercise-carousel__status-bar" aria-hidden="true" hidden={!headerVisible && !compact} />
+            <div className="exercise-carousel__toolbar" ref={toolbarRef} inert={compact}>
+                {toolbar}
+            </div>
+            <div className="exercise-carousel__compact" hidden={!compact}>
+                <div className="exercise-carousel__toolbar">
+                    {toolbar}
+                    <span className="exercise-carousel__compact-title" aria-hidden="true">
+                        {name}
+                    </span>
+                </div>
+            </div>
 
             <div className="exercise-carousel__track no-scrollbar" ref={trackRef} onScroll={onScroll}>
                 <div className="exercise-carousel__page" aria-hidden={page !== 0} aria-label={PAGES[0]}>

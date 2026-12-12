@@ -39,7 +39,7 @@ src/
 ├── api/          client HTTP (config/) et services par domaine (services/)
 ├── app/          routes App Router : landing, (app)/{(auth), (pages), offline, AppShell}, layout
 ├── components/   composants UI génériques (ui/) et métier (workouts/, exercises/…)
-├── context/      AuthContext, WorkoutSessionContext (chrono), FeedbackContext
+├── context/      AuthContext, WorkoutSessionContext (chrono), RestTimerContext (repos), FeedbackContext
 ├── hooks/        useAuth, useWorkouts, useExercise…
 ├── styles/       main.scss, variables, components/, pages/, shared/
 ├── types/        types de l'API (snake_case)
