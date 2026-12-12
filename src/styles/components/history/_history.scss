@@ -26,6 +26,10 @@
     border-color: $border-strong;
   }
 
+  &--compact {
+    padding: $spacing-3 $spacing-4;
+  }
+
   &__body {
     flex: 1;
     min-width: 0;

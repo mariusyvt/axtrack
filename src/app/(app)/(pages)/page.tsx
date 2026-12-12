@@ -15,14 +15,26 @@ import { formatInteger, formatTotalDuration } from "@/utils/stats.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import IconBox from "@/components/ui/IconBox";
-import StatCard from "@/components/ui/StatCard";
 import WeekDays from "@/components/home/WeekDays";
 import WorkoutCard from "@/components/workouts/WorkoutCard";
 import Loader from "@/components/Loader";
 import HistorySessionCard from "@/components/history/HistorySessionCard";
 import { useRecentSessions } from "@/hooks/useHistory";
 
-const RECENT_SESSIONS = 3;
+// Autant que l'écran peut en afficher : la liste masque celles qui ne tiennent pas.
+const RECENT_SESSIONS = 5;
+
+function StatItem({ label, value, unit }: { label: string; value: string; unit?: string }) {
+    return (
+        <div className="stat-strip__item">
+            <dt className="stat-strip__label">{label}</dt>
+            <dd className="stat-strip__value">
+                {value}
+                {unit && <span className="stat-strip__unit">{unit}</span>}
+            </dd>
+        </div>
+    );
+}
 
 function RunningSession({ workoutId, name }: { workoutId: number; name: string }) {
     const elapsed = useElapsed();
@@ -107,17 +119,18 @@ export default function HomePage() {
 
             {stats && (
                 <Section title="Cette semaine">
-                    <div className="stat-grid">
-                        <StatCard label="Séances" value={String(stats.count)} />
-                        <StatCard label="Durée" value={formatTotalDuration(stats.durationSeconds)} />
-                        <StatCard label="Charge" value={formatInteger(stats.totalWeight)} unit="kg" />
-                        <StatCard label="Volume" value={formatInteger(stats.volume)} unit="reps" />
-                    </div>
+                    <dl className="card stat-strip">
+                        <StatItem label="Séances" value={String(stats.count)} />
+                        <StatItem label="Durée" value={formatTotalDuration(stats.durationSeconds)} />
+                        <StatItem label="Charge" value={formatInteger(stats.totalWeight)} unit="kg" />
+                        <StatItem label="Volume" value={formatInteger(stats.volume)} unit="reps" />
+                    </dl>
                 </Section>
             )}
 
             {!recentLoading && recent.length > 0 && (
                 <Section
+                    className="home-page__recent"
                     title="Dernières séances"
                     aside={
                         <Link href="/history" className="history-link">
@@ -126,10 +139,11 @@ export default function HomePage() {
                         </Link>
                     }
                 >
-                    <ul className="list">
+                    {/* Colonne qui passe à la ligne : les séances qui ne tiennent pas sont masquées, sans carte coupée. */}
+                    <ul className="home-page__recent-list">
                         {recent.map((s) => (
                             <li key={s.id}>
-                                <HistorySessionCard session={s} />
+                                <HistorySessionCard session={s} compact />
                             </li>
                         ))}
                     </ul>
