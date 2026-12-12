@@ -77,3 +77,28 @@ export interface SessionQuery {
     limit?: number;
     offset?: number;
 }
+
+/** Séance où un exercice a été réalisé (`GET /exercises/:id/history`) : seules ses séries sont présentes. */
+export interface ExerciseHistoryEntry {
+    id: number;
+    performed_at: string;
+    difficulty: number | null;
+    notes: string | null;
+    workout: { id: number; name: string };
+    sets: SessionSet[];
+}
+
+export interface ExerciseHistoryList {
+    items: ExerciseHistoryEntry[];
+    total: number;
+    limit: number;
+    offset: number;
+}
+
+/** Exercice présent dans l'historique (`GET /sessions/exercises`). */
+export interface PerformedExercise {
+    exercise_id: number;
+    exercise_name: string;
+    exercise_type: ExerciseType;
+    last_performed_at: string;
+}

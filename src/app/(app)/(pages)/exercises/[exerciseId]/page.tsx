@@ -19,7 +19,6 @@ import { useCheckedSets } from "@/hooks/useCheckedSets";
 import { useFeedback } from "@/hooks/useFeedback";
 import { useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { useLastPerformance } from "@/hooks/useSessionHistory";
-import { findPreviousSet, formatPreviousSet, indexPreviousSets } from "@/utils/session-history.utils";
 import LastSessionCard from "@/components/workouts/LastSessionCard";
 import { getActiveIndex, getSupersetNames, groupSetsByNumber } from "@/utils/workout.utils";
 import {
@@ -106,7 +105,6 @@ export default function ExerciseDetailPage() {
     const snapshots = useRef(new Map<string, number>());
 
     const groups = useMemo(() => (exercise ? groupSetsByNumber(exercise) : []), [exercise]);
-    const previousSets = useMemo(() => indexPreviousSets(lastPerformance?.sets ?? []), [lastPerformance]);
     // Ignore les identifiants de séries supprimées entre-temps.
     const checkedIds = useMemo(() => {
         const ids = new Set(groups.map((g) => g.set.id));
@@ -144,12 +142,6 @@ export default function ExerciseDetailPage() {
         if (!exercise || session) return;
         start(exercise.workout_id);
         toast("Séance lancée");
-    };
-
-    const getPrevious = (cell: SetCell) => {
-        if (!exercise) return null;
-        const previous = findPreviousSet(previousSets, cell.kind, cell.row.set_number, cell.label);
-        return previous ? formatPreviousSet(previous, exercise.type, cell.kind === "sets") : null;
     };
 
     const getValue = (cell: SetCell, field: SetField) => drafts[cellKey(cell, field)] ?? formatField(cell, field);
@@ -315,7 +307,13 @@ export default function ExerciseDetailPage() {
             <div className="page-shell exercise-detail__body">
                 {exercise.rest_seconds ? <RestTimer exerciseId={exercise.id} durationSeconds={exercise.rest_seconds} /> : null}
 
-                {lastPerformance && <LastSessionCard performedAt={lastPerformance.performed_at} notes={lastPerformance.notes} />}
+                {lastPerformance && (
+                    <LastSessionCard
+                        performedAt={lastPerformance.performed_at}
+                        notes={lastPerformance.notes}
+                        href={`/history?tab=exercises&exercise=${exercise.id}`}
+                    />
+                )}
 
                 <Section title="Séries" aside={`${doneCount}/${groups.length}`}>
                     <div className="set-table" aria-busy={busy}>
@@ -338,7 +336,6 @@ export default function ExerciseDetailPage() {
                                     onToggle={() => handleToggle(group.set.id)}
                                     onDelete={() => handleDeleteGroup(index)}
                                     valueField={exercise.type === "duration" ? "duration_seconds" : "reps"}
-                                    getPrevious={getPrevious}
                                 />
                             ))}
                         </ul>

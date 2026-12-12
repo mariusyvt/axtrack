@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, X } from "lucide-react";
 import HeaderAvatar from "@/components/profile/HeaderAvatar";
+import { canGoBack } from "@/utils/navigation.utils";
 
 interface PageHeaderProps {
     title: string;
@@ -11,6 +12,8 @@ interface PageHeaderProps {
     subtitle?: ReactNode;
     /** Affiche le bouton retour vers la page parente (retour hiérarchique, pas l'historique). */
     backHref?: string;
+    /** Retour vers la page précédente réelle (`backHref` si on est arrivé directement sur la page). */
+    historyBack?: boolean;
     /** Formulaires : « fermer » (croix) et retour direct vers `backHref` (annulation). */
     dismiss?: boolean;
     /** Boutons ronds à droite (options, ajout). */
@@ -24,15 +27,16 @@ interface PageHeaderProps {
 }
 
 /** En-tête de page façon Fylt : barre (retour + actions) puis titres. */
-export default function PageHeader({ title, eyebrow, subtitle, backHref, dismiss, actions, titleAction, root, avatar }: PageHeaderProps) {
+export default function PageHeader({ title, eyebrow, subtitle, backHref, historyBack, dismiss, actions, titleAction, root, avatar }: PageHeaderProps) {
     const router = useRouter();
     const pathname = usePathname();
     const showAvatar = avatar ?? (!dismiss && !pathname.startsWith("/profile"));
 
     const goBack = () => {
         if (!backHref) return;
-        // Pas de router.back() : l'historique peut ramener sur la page fille (exercice ↔ séance en boucle).
-        if (dismiss) router.replace(backHref);
+        // Par défaut pas de router.back() : l'historique peut ramener sur la page fille (exercice ↔ séance en boucle).
+        if (historyBack && canGoBack()) router.back();
+        else if (dismiss) router.replace(backHref);
         else router.push(backHref);
     };
 

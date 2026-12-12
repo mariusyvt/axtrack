@@ -38,6 +38,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: $spacing-2;
+
+  // Une ligne qui défile horizontalement, jusqu'aux bords de la page.
+  &--scroll {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 (-$page-padding);
+    padding: 0 $page-padding;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 
 .chip {

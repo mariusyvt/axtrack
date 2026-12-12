@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownAZ, ArrowUpDown, CalendarDays, Clock, FilePlus, Plus, Tag } from "lucide-react";
+import { ArrowDownAZ, ArrowUpDown, CalendarDays, Clock, FilePlus, History, Plus, Tag } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useWorkouts } from "@/hooks/useWorkouts";
@@ -40,11 +40,16 @@ export default function WorkoutsPage() {
                 root
                 title="Séances"
                 titleAction={
-                    count > 1 && (
-                        <button type="button" className="circle-btn" onClick={() => setSortOpen(true)} aria-label="Trier les séances">
-                            <ArrowUpDown size={20} />
-                        </button>
-                    )
+                    <div className="page-header__title-actions">
+                        <Link href="/history" className="circle-btn" aria-label="Historique des séances">
+                            <History size={20} />
+                        </Link>
+                        {count > 1 && (
+                            <button type="button" className="circle-btn" onClick={() => setSortOpen(true)} aria-label="Trier les séances">
+                                <ArrowUpDown size={20} />
+                            </button>
+                        )}
+                    </div>
                 }
             />
 

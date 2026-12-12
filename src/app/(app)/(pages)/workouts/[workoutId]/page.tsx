@@ -115,7 +115,13 @@ export default function WorkoutDetailPage() {
 
             <SessionCard running={running} onStart={handleStart} onFinish={handleFinish} disabled={count === 0 && !running} />
 
-            {lastSession && <LastSessionCard performedAt={lastSession.performed_at} notes={lastSession.notes} />}
+            {lastSession && (
+                <LastSessionCard
+                    performedAt={lastSession.performed_at}
+                    notes={lastSession.notes}
+                    href={`/history?workout=${lastSession.workout_id}`}
+                />
+            )}
 
             <Section title="Exercices" aside={running && count > 0 ? `${done}/${count}` : undefined}>
                 {count === 0 ? (

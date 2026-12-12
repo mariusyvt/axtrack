@@ -35,6 +35,11 @@
     gap: $spacing-3;
   }
 
+  &__title-actions {
+    display: flex;
+    gap: $spacing-2;
+  }
+
   &__eyebrow {
     font-size: $text-sm;
     font-weight: $weight-semibold;

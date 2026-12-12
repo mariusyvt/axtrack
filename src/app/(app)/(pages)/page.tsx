@@ -19,6 +19,10 @@ import StatCard from "@/components/ui/StatCard";
 import WeekDays from "@/components/home/WeekDays";
 import WorkoutCard from "@/components/workouts/WorkoutCard";
 import Loader from "@/components/Loader";
+import HistorySessionCard from "@/components/history/HistorySessionCard";
+import { useRecentSessions } from "@/hooks/useHistory";
+
+const RECENT_SESSIONS = 3;
 
 function RunningSession({ workoutId, name }: { workoutId: number; name: string }) {
     const elapsed = useElapsed();
@@ -59,6 +63,7 @@ export default function HomePage() {
     const { workouts, loading } = useWorkouts();
     const { session } = useWorkoutSession();
     const { stats } = useWeekStats();
+    const { sessions: recent, loading: recentLoading } = useRecentSessions(RECENT_SESSIONS);
 
     const plannedDays = useMemo(
         () => new Set(workouts.map((w) => w.day_of_week).filter((d): d is DayOfWeek => d !== null)),
@@ -108,6 +113,26 @@ export default function HomePage() {
                         <StatCard label="Charge" value={formatInteger(stats.totalWeight)} unit="kg" />
                         <StatCard label="Volume" value={formatInteger(stats.volume)} unit="reps" />
                     </div>
+                </Section>
+            )}
+
+            {!recentLoading && recent.length > 0 && (
+                <Section
+                    title="Dernières séances"
+                    aside={
+                        <Link href="/history" className="history-link">
+                            Voir tout
+                            <ChevronRight size={14} aria-hidden="true" />
+                        </Link>
+                    }
+                >
+                    <ul className="list">
+                        {recent.map((s) => (
+                            <li key={s.id}>
+                                <HistorySessionCard session={s} />
+                            </li>
+                        ))}
+                    </ul>
                 </Section>
             )}
         </main>

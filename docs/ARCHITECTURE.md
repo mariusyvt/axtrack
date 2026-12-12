@@ -39,6 +39,7 @@
     │   ├── ui/                       primitives (PageHeader, Section, Field, OptionCard, MenuItem, sheet, dialog…)
     │   ├── icons/                    SVG maison (Hand, DumbellCross)
     │   ├── auth/ home/ workouts/ exercises/   composants métier
+    │   ├── history/                  écran Historique : onglets, courbe SVG, séries réalisées
     │   ├── landing/                  statut de vérification et QR code de la landing
     │   ├── BottomNavbar.tsx
     │   ├── InstallPrompt.tsx         feuille « Ajouter à l'écran d'accueil » (voir PWA.md)
@@ -51,7 +52,7 @@
     ├── hooks/                        useAuth, useFeedback, useWorkoutSession, useWorkouts,
     │                                 useWorkout, useExercise, useCategories, useCheckedSets,
     │                                 useIsStandalone, useLastPerformance / useLastSession
-    │                                 (historique : useSessionHistory.ts)
+    │                                 (historique : useSessionHistory.ts, useHistory.ts)
     ├── middleware.ts                 choix app (smartphone) / landing (ordinateur, tablette), voir plus bas
     ├── styles/                       Sass global (voir STYLEGUIDE.md)
     ├── types/                        types des réponses et payloads de l'API

@@ -150,6 +150,10 @@
     color: $muted;
   }
 
+  &__link {
+    margin-left: auto;
+  }
+
   &__notes {
     font-size: $text-sm;
     line-height: 1.5;

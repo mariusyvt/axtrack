@@ -13,7 +13,7 @@ import {
     SetKind,
     SupersetSet,
 } from "@/types/exercise.types";
-import { LastPerformance } from "@/types/session.types";
+import { ExerciseHistoryList, LastPerformance } from "@/types/session.types";
 
 export const createExercise = async (workoutId: number, payload: CreateExercisePayload) =>
     apiFetchJson<ApiResponse<Exercise>>(`/workouts/${workoutId}/exercises`, { method: "POST", json: payload });
@@ -23,6 +23,10 @@ export const getExercise = async (id: number) =>
 
 export const updateExercise = async (id: number, payload: PatchExercisePayload) =>
     apiFetchJson<ApiResponse<Exercise>>(`/exercises/${id}`, { method: "PATCH", json: payload });
+
+/** Séances où l'exercice a été réalisé, plus récentes en premier. */
+export const getExerciseHistory = async (id: number, { limit = 20, offset = 0 } = {}) =>
+    apiFetchJson<ApiResponse<ExerciseHistoryList>>(`/exercises/${id}/history?limit=${limit}&offset=${offset}`, { method: "GET" });
 
 /** Séries de la dernière séance où l'exercice a été réalisé (`data: null` si jamais). */
 export const getLastPerformance = async (id: number) =>
