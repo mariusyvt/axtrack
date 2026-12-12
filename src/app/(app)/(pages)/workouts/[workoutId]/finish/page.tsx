@@ -12,6 +12,7 @@ import { computeWorkoutTotals } from "@/utils/workout.utils";
 import { DIFFICULTIES, DifficultyLabel, difficultyToScore } from "@/utils/difficulty.utils";
 import { formatDate, formatDuration, formatWeight } from "@/utils/format.utils";
 import { clearAllCheckedSets } from "@/utils/storage.utils";
+import { collectCheckedSetIds } from "@/utils/session-history.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
 import Segmented from "@/components/ui/Segmented";
@@ -63,6 +64,7 @@ export default function FinishWorkoutPage() {
                 volume: totals.volume,
                 difficulty: difficultyToScore(difficulty),
                 notes: notes.trim() || null,
+                set_ids: collectCheckedSetIds(workout.exercises),
                 performed_at: new Date().toISOString(),
             });
         } catch (err) {

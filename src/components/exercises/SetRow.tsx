@@ -5,6 +5,7 @@ import { ArrowDownWideNarrow, Check, Zap } from "lucide-react";
 import { ExerciseSet, SetKind } from "@/types/exercise.types";
 import { SetGroup } from "@/utils/workout.utils";
 import { moveCaretToEnd } from "@/utils/input.utils";
+import { PreviousValues } from "@/utils/session-history.utils";
 
 export type SetField = "weight" | "reps" | "duration_seconds";
 
@@ -30,6 +31,8 @@ interface SetRowProps {
     onDelete: () => void;
     /** Deuxième colonne de la série : répétitions, ou durée pour un exercice `duration`. */
     valueField?: "reps" | "duration_seconds";
+    /** Valeurs de la dernière séance, affichées en gris sous la ligne. */
+    getPrevious?: (cell: SetCell) => PreviousValues | null;
 }
 
 const FIELD_UI: Record<SetField, { unit: string; aria: string; inputMode: "decimal" | "numeric" }> = {
@@ -45,7 +48,7 @@ const DRAG_THRESHOLD = 10;
  * Ligne du tableau des séries : n° / poids / reps / coche, puis sous-lignes
  * dégressif et supersets. Swipe à gauche (ou tap sur le n°) pour « Supprimer ».
  */
-export default function SetRow({ group, status, checked, getValue, onChange, onBlur, onToggle, onDelete, valueField = "reps" }: SetRowProps) {
+export default function SetRow({ group, status, checked, getValue, onChange, onBlur, onToggle, onDelete, valueField = "reps", getPrevious }: SetRowProps) {
     const [offset, setOffset] = useState(0);
     const [dragging, setDragging] = useState(false);
     const start = useRef<{ x: number; y: number; base: number; active: boolean } | null>(null);
@@ -113,6 +116,7 @@ export default function SetRow({ group, status, checked, getValue, onChange, onB
                 {cells.map((cell, i) => {
                     const main = i === 0;
                     const name = cell.label ?? (cell.kind === "drop-sets" ? "Dégressif" : "Série");
+                    const previous = getPrevious?.(cell) ?? null;
                     return (
                         <div key={`${cell.kind}-${cell.row.id}`} className={`set-line ${main ? "" : `set-line--sub set-line--${cell.kind}`}`}>
                             {!main && <span className="set-line__caption">{name}</span>}
@@ -168,6 +172,14 @@ export default function SetRow({ group, status, checked, getValue, onChange, onB
                                     <span aria-hidden="true" />
                                 )}
                             </div>
+                            {previous && (
+                                <p className="set-line__grid set-line__previous">
+                                    <span className="visually-hidden">Dernière fois :</span>
+                                    <span aria-hidden="true" />
+                                    <span>{previous.weight}</span>
+                                    <span>{previous.value}</span>
+                                </p>
+                            )}
                         </div>
                     );
                 })}

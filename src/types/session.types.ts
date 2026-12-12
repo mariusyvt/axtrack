@@ -1,3 +1,5 @@
+import { ExerciseType } from "@/types/exercise.types";
+
 export interface WorkoutSessionPayload {
     duration_seconds: number;
     total_weight: number;
@@ -5,6 +7,34 @@ export interface WorkoutSessionPayload {
     difficulty: number | null;
     notes?: string | null;
     performed_at: string;
+    /** Séries principales cochées : l'API les copie dans l'historique (avec dégressifs et supersets). */
+    set_ids?: number[];
+}
+
+export type SessionSetKind = "set" | "drop_set" | "superset";
+
+/** Copie figée d'une série réalisée lors d'une séance. */
+export interface SessionSet {
+    id: number;
+    /** `null` si l'exercice a été supprimé depuis. */
+    exercise_id: number | null;
+    exercise_name: string;
+    exercise_type: ExerciseType;
+    kind: SessionSetKind;
+    superset_name: string | null;
+    set_number: number;
+    weight: number;
+    reps: number;
+    duration_seconds: number;
+}
+
+/** Réponse de `GET /exercises/:id/last-performance` (`null` si jamais réalisé). */
+export interface LastPerformance {
+    id: number;
+    performed_at: string;
+    difficulty: number | null;
+    notes: string | null;
+    sets: SessionSet[];
 }
 
 export interface WorkoutSessionRecord {
@@ -19,6 +49,7 @@ export interface WorkoutSessionRecord {
     performed_at: string;
     created_at: string;
     workout: { id: number; name: string };
+    sets: SessionSet[];
 }
 
 /** Séance en cours côté client (persistée en localStorage). */

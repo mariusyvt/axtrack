@@ -13,6 +13,7 @@ import {
     SetKind,
     SupersetSet,
 } from "@/types/exercise.types";
+import { LastPerformance } from "@/types/session.types";
 
 export const createExercise = async (workoutId: number, payload: CreateExercisePayload) =>
     apiFetchJson<ApiResponse<Exercise>>(`/workouts/${workoutId}/exercises`, { method: "POST", json: payload });
@@ -22,6 +23,10 @@ export const getExercise = async (id: number) =>
 
 export const updateExercise = async (id: number, payload: PatchExercisePayload) =>
     apiFetchJson<ApiResponse<Exercise>>(`/exercises/${id}`, { method: "PATCH", json: payload });
+
+/** Séries de la dernière séance où l'exercice a été réalisé (`data: null` si jamais). */
+export const getLastPerformance = async (id: number) =>
+    apiFetchJson<ApiResponse<LastPerformance | null>>(`/exercises/${id}/last-performance`, { method: "GET" });
 
 export const deleteExercise = async (id: number) =>
     apiFetchJson<ApiResponse<unknown>>(`/exercises/${id}`, { method: "DELETE" });

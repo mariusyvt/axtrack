@@ -50,7 +50,8 @@
     │   └── FeedbackContext.tsx       confirm(), alert(), prompt(), toast()
     ├── hooks/                        useAuth, useFeedback, useWorkoutSession, useWorkouts,
     │                                 useWorkout, useExercise, useCategories, useCheckedSets,
-    │                                 useIsStandalone
+    │                                 useIsStandalone, useLastPerformance / useLastSession
+    │                                 (historique : useSessionHistory.ts)
     ├── middleware.ts                 choix app (smartphone) / landing (ordinateur, tablette), voir plus bas
     ├── styles/                       Sass global (voir STYLEGUIDE.md)
     ├── types/                        types des réponses et payloads de l'API

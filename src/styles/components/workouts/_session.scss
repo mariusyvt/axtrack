@@ -130,3 +130,31 @@
     color: $muted;
   }
 }
+
+// Rappel de la dernière séance (date + commentaire).
+.last-session {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+  padding: $spacing-3 $spacing-4;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    font-size: $text-xs;
+    font-weight: $weight-medium;
+    color: $muted;
+  }
+
+  &__notes {
+    font-size: $text-sm;
+    line-height: 1.5;
+    color: $text;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}

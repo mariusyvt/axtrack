@@ -7,6 +7,7 @@ import { deleteWorkout } from "@/api/services/workout.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useWorkout } from "@/hooks/useWorkout";
 import { useWorkoutSession } from "@/hooks/useWorkoutSession";
+import { useLastSession } from "@/hooks/useSessionHistory";
 import { useFeedback } from "@/hooks/useFeedback";
 import { invalidateWorkoutsCache } from "@/hooks/useWorkouts";
 import { clearAllCheckedSets } from "@/utils/storage.utils";
@@ -17,6 +18,7 @@ import OptionsSheet from "@/components/ui/OptionsSheet";
 import AddButton from "@/components/ui/AddButton";
 import SessionCard from "@/components/workouts/SessionCard";
 import ExerciseItem from "@/components/workouts/ExerciseItem";
+import LastSessionCard from "@/components/workouts/LastSessionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorState from "@/components/ui/ErrorState";
 import Loader from "@/components/Loader";
@@ -25,6 +27,7 @@ export default function WorkoutDetailPage() {
     const router = useRouter();
     const workoutId = Number(useParams<{ workoutId: string }>().workoutId);
     const { workout, loading, error, refresh } = useWorkout(workoutId);
+    const lastSession = useLastSession(workoutId);
     const { session, start, finish, resume, clear, isRunning } = useWorkoutSession();
     const { confirm, alert, toast } = useFeedback();
     const [menuOpen, setMenuOpen] = useState(false);
@@ -111,6 +114,8 @@ export default function WorkoutDetailPage() {
             />
 
             <SessionCard running={running} onStart={handleStart} onFinish={handleFinish} disabled={count === 0 && !running} />
+
+            {lastSession && <LastSessionCard performedAt={lastSession.performed_at} notes={lastSession.notes} />}
 
             <Section title="Exercices" aside={running && count > 0 ? `${done}/${count}` : undefined}>
                 {count === 0 ? (
