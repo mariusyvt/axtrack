@@ -1,5 +1,7 @@
 "use client";
 
+import { moveCaretToEnd } from "@/utils/input.utils";
+
 interface MetricInputProps {
     id: string;
     label: string;
@@ -28,6 +30,7 @@ export default function MetricInput({ id, label, value, onChange, unit, mode = "
                     placeholder={placeholder ?? (optional ? "–" : "0")}
                     value={value}
                     autoComplete="off"
+                    onFocus={moveCaretToEnd}
                     onChange={(e) => onChange(e.target.value)}
                 />
                 {unit && <span className="metric-input__unit">{unit}</span>}

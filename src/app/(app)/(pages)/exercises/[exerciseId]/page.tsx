@@ -91,7 +91,7 @@ export default function ExerciseDetailPage() {
     const exerciseId = Number(useParams<{ exerciseId: string }>().exerciseId);
     const { exercise, setExercise, loading, error, refresh } = useExercise(exerciseId);
     const { checked, toggle } = useCheckedSets(exerciseId);
-    const { isRunning } = useWorkoutSession();
+    const { session, start, isRunning } = useWorkoutSession();
     const { alert, confirm, toast } = useFeedback();
 
     const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -134,6 +134,13 @@ export default function ExerciseDetailPage() {
         [setExercise]
     );
 
+    /** Première action sur une série sans séance en cours : le chrono démarre (une autre séance n'est jamais remplacée). */
+    const autoStartSession = () => {
+        if (!exercise || session) return;
+        start(exercise.workout_id);
+        toast("Séance lancée");
+    };
+
     const getValue = (cell: SetCell, field: SetField) => drafts[cellKey(cell, field)] ?? formatField(cell, field);
 
     const handleChange = (cell: SetCell, field: SetField, raw: string) => {
@@ -143,6 +150,7 @@ export default function ExerciseDetailPage() {
         setDrafts((d) => ({ ...d, [key]: text }));
         if (value === null) return;
         const newValue = value;
+        autoStartSession();
 
         if (!snapshots.current.has(key)) snapshots.current.set(key, Number(cell.row[field] ?? 0));
         setExercise((e) => (e ? patchRow(e, cell.kind, cell.row.id, field, newValue) : e));
@@ -187,7 +195,10 @@ export default function ExerciseDetailPage() {
         hapticTap();
         const next = new Set(checkedIds);
         if (next.has(setId)) next.delete(setId);
-        else next.add(setId);
+        else {
+            next.add(setId);
+            autoStartSession();
+        }
         toggle(setId);
         void syncCompleted(exercise, next);
     };

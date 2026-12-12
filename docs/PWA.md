@@ -107,6 +107,7 @@ Le mode sombre de Samsung Internet (et le « dark mode forcé » de certains nav
 
 - Le temps affiché vaut `(endedAt ?? Date.now()) - startedAt`. Le chrono reste donc juste après un rechargement, la fermeture de la PWA ou une mise en veille.
 - Un **seul** `setInterval` d'une seconde, dans le provider, tourne seulement pendant une séance active.
-- « Terminer » fige le chrono (`finish()`) avant le récapitulatif. « Valider » remet tout à zéro, séries cochées comprises.
+- Sans séance en cours, modifier ou cocher une série lance automatiquement la séance de l'exercice (toast « Séance lancée »). Une séance déjà en cours, même d'un autre entraînement, n'est jamais remplacée.
+- « Terminer » fige le chrono (`finish()`) avant le récapitulatif. Celui-ci propose un commentaire facultatif (`notes`, 2000 caractères max). « Valider » remet tout à zéro, séries cochées comprises.
 - Les séries cochées sont stockées par exercice (`axtrack.checked.<id>`).
 - Le minuteur de repos est global (`RestTimerContext`, `axtrack.rest-timer` = `{ exerciseId, durationSeconds, endAt }`). Il continue quand on quitte la page de l'exercice, par exemple pour lancer la séance, et après un rechargement. La vibration et le toast « Repos terminé » partent depuis n'importe quelle page. Un repos déjà fini à la réouverture est oublié sans alerte.

@@ -61,6 +61,12 @@
     border-color: $danger;
   }
 
+  &--multiline {
+    display: block;
+    resize: none;
+    line-height: 1.5;
+  }
+
   &--center {
     text-align: center;
     letter-spacing: 0.1em;

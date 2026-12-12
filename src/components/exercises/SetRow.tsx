@@ -4,6 +4,7 @@ import { PointerEvent as ReactPointerEvent, useRef, useState } from "react";
 import { ArrowDownWideNarrow, Check, Zap } from "lucide-react";
 import { ExerciseSet, SetKind } from "@/types/exercise.types";
 import { SetGroup } from "@/utils/workout.utils";
+import { moveCaretToEnd } from "@/utils/input.utils";
 
 export type SetField = "weight" | "reps" | "duration_seconds";
 
@@ -144,6 +145,7 @@ export default function SetRow({ group, status, checked, getValue, onChange, onB
                                                 value={getValue(cell, field)}
                                                 readOnly={checked}
                                                 aria-label={`${name} ${group.setNumber} – ${FIELD_UI[field].aria}`}
+                                                onFocus={moveCaretToEnd}
                                                 onChange={(e) => onChange(cell, field, e.target.value)}
                                                 onBlur={() => onBlur(cell, field)}
                                             />

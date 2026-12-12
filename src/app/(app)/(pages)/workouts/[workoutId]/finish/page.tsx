@@ -21,6 +21,7 @@ import ErrorState from "@/components/ui/ErrorState";
 import Loader from "@/components/Loader";
 
 const MAX_DURATION = 86_400;
+const MAX_NOTES = 2000;
 
 const DIFFICULTY_OPTIONS = DIFFICULTIES.map((d) => ({
     value: d.label,
@@ -35,6 +36,7 @@ export default function FinishWorkoutPage() {
     const elapsed = useElapsed();
     const { alert, toast } = useFeedback();
     const [difficulty, setDifficulty] = useState<DifficultyLabel | null>(null);
+    const [notes, setNotes] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
     const running = isRunning(workoutId);
@@ -60,6 +62,7 @@ export default function FinishWorkoutPage() {
                 total_weight: totals.totalWeight,
                 volume: totals.volume,
                 difficulty: difficultyToScore(difficulty),
+                notes: notes.trim() || null,
                 performed_at: new Date().toISOString(),
             });
         } catch (err) {
@@ -101,6 +104,18 @@ export default function FinishWorkoutPage() {
 
             <Section title="Difficulté">
                 <Segmented label="Difficulté" options={DIFFICULTY_OPTIONS} value={difficulty} onChange={setDifficulty} />
+            </Section>
+
+            <Section title="Commentaire">
+                <textarea
+                    className="text-input text-input--multiline"
+                    rows={4}
+                    maxLength={MAX_NOTES}
+                    aria-label="Commentaire sur la séance"
+                    placeholder="Comment s'est passée ta séance ?"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                />
             </Section>
 
             <StickyFooter>
