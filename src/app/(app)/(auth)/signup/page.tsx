@@ -138,6 +138,17 @@ export default function SignUpPage() {
                 <button className="btn btn--primary auth-form__submit" type="submit" disabled={submitting}>
                     S&apos;inscrire
                 </button>
+                <p className="auth-form__legal">
+                    En créant un compte, tu acceptes les{" "}
+                    <Link href="/legal/cgu" target="_blank">
+                        CGU
+                    </Link>{" "}
+                    et la{" "}
+                    <Link href="/legal/confidentialite" target="_blank">
+                        politique de confidentialité
+                    </Link>
+                    .
+                </p>
             </form>
 
             <p className="auth-page__footer">

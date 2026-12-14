@@ -1,12 +1,13 @@
 /**
  * Chemins jamais remplacés par la landing : liens reçus par email (ouverts sur ordinateur),
- * page hors ligne, landing elle-même et fichiers statiques.
+ * page hors ligne, pages légales, landing elle-même et fichiers statiques.
  */
 export const LANDING_EXCLUDED_PATHS = [
     "/verify-email",
     "/reset-password",
     "/email-change",
     "/offline",
+    "/legal",
     "/landing",
     "/api",
     "/_next",

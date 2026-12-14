@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { CalendarDays, ChartColumn, ChevronRight, ListChecks, Smartphone, Timer } from "lucide-react";
 import LandingQrCode from "@/components/landing/LandingQrCode";
 import LandingStatus from "@/components/landing/LandingStatus";
+import LegalLinks from "@/components/legal/LegalLinks";
 import { getPublicAppUrl } from "@/utils/qr-code.utils";
 
 const TITLE = "AxTrack — Suivi de musculation";
@@ -186,7 +187,10 @@ export default function LandingPage() {
                 </section>
             </main>
 
-            <footer className="landing__footer landing__container">© {new Date().getFullYear()} AxTrack</footer>
+            <footer className="landing__footer landing__container">
+                <span>© {new Date().getFullYear()} AxTrack</span>
+                <LegalLinks />
+            </footer>
         </div>
     );
 }

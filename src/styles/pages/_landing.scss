@@ -39,10 +39,15 @@ $landing-width: 1120px;
   &__main {
     display: flex;
     flex-direction: column;
-    gap: inherit;
+    gap: 56px;
   }
 
   &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-4;
     padding-top: $spacing-6;
     padding-bottom: $spacing-8;
     border-top: 1px solid $border;
@@ -402,6 +407,10 @@ $landing-width: 1120px;
 @media (max-width: 560px) {
   .landing {
     gap: 64px;
+
+    &__main {
+      gap: 40px;
+    }
 
     &__container {
       padding: 0 $spacing-5;

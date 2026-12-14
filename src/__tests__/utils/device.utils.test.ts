@@ -15,13 +15,14 @@ describe("shouldShowLanding", () => {
         expect(shouldShowLanding("/profile", "smarttv")).toBe(true);
     });
 
-    it("ne remplace jamais les liens d'email, /offline, /landing ni les fichiers statiques", () => {
+    it("ne remplace jamais les liens d'email, /offline, /legal, /landing ni les fichiers statiques", () => {
         for (const path of [
             "/verify-email",
             "/reset-password",
             "/reset-password/abc",
             "/email-change",
             "/offline",
+            "/legal/cgu",
             "/landing",
             "/api/health",
             "/_next/data/x.json",

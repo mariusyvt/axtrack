@@ -101,6 +101,18 @@
     margin-top: $spacing-2;
   }
 
+  &__legal {
+    font-size: $text-xs;
+    color: $muted;
+    text-align: center;
+    line-height: 1.5;
+
+    a {
+      color: $text;
+      text-decoration: underline;
+    }
+  }
+
   &__trust {
     display: flex;
     align-items: center;

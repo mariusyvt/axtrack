@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Download, Lock, LogOut, Mail, MessageSquareMore, Trash, UserRound } from "lucide-react";
+import { Download, Lock, LogOut, Mail, MessageSquareMore, Scale, Trash, UserRound } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useFeedback } from "@/hooks/useFeedback";
 import { useIsStandalone } from "@/hooks/useIsStandalone";
@@ -35,6 +35,7 @@ export default function ProfilePage() {
 
             <div className="menu-group">
                 <MenuItem label="CGU, Politique de Confidentialité" icon={MessageSquareMore} href="/profile/cgu" />
+                <MenuItem label="Mentions légales" icon={Scale} href="/profile/mentions-legales" />
                 <MenuItem label="Nous contacter" icon={Mail} href="/profile/contact" />
                 {!standalone && <MenuItem label="Installer l'application" icon={Download} onClick={openInstallPrompt} />}
             </div>
