@@ -10,24 +10,17 @@
   color: $primary;
 }
 
-// Ligne de l'historique des séances.
+// Séance réalisée : carte sombre, date en surtitre, nom en display, durée et charge en meta.
 .history-card {
   display: flex;
   align-items: center;
   gap: $spacing-3;
   padding: $spacing-4;
-  background: $card;
-  border: 1px solid $border;
-  border-radius: $radius-xl;
   transition: transform 120ms ease, border-color $transition;
 
   &:active {
-    transform: scale(0.99);
+    transform: scale(0.985);
     border-color: $border-strong;
-  }
-
-  &--compact {
-    padding: $spacing-3 $spacing-4;
   }
 
   &__body {
@@ -35,49 +28,30 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: $spacing-1;
   }
 
-  &__head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: $spacing-2;
+  &__date {
+    font-size: $text-xs;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $muted;
+    font-variant-numeric: tabular-nums;
   }
 
   &__name {
-    min-width: 0;
-    font-size: $text-md;
-    font-weight: $weight-semibold;
+    @include display-title(32px, $weight-black);
     color: $text-strong;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  &__date {
-    flex-shrink: 0;
-    font-size: $text-xs;
-    color: $muted;
-    text-transform: capitalize;
-    font-variant-numeric: tabular-nums;
-  }
-
   &__meta {
-    font-size: $text-xs;
-    color: $muted;
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__notes {
-    margin-top: 2px;
     font-size: $text-sm;
     color: $text;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
   }
 
   &__chevron {

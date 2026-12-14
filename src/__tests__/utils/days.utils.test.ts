@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAYS, dateToDay, dayToLabel, getCurrentWeek, labelToDay } from "@/utils/days.utils";
+import { DAYS, dateToDay, dayToLabel, findNextPlanned, getCurrentWeek, labelToDay } from "@/utils/days.utils";
 
 describe("days.utils", () => {
     it("convertit day_of_week ↔ libellé français", () => {
@@ -34,5 +34,24 @@ describe("days.utils", () => {
         const week = getCurrentWeek(new Date(2025, 0, 12));
         expect(week[0].date).toBe(6);
         expect(week[6].isToday).toBe(true);
+    });
+});
+
+describe("findNextPlanned", () => {
+    const workouts = [
+        { id: 1, day_of_week: "monday" as const },
+        { id: 2, day_of_week: "thursday" as const },
+        { id: 3, day_of_week: null },
+    ];
+
+    it("trouve la prochaine séance, en passant à la semaine suivante si besoin", () => {
+        expect(findNextPlanned(workouts, "tuesday")).toEqual({ workout: workouts[1], daysAhead: 2 });
+        expect(findNextPlanned(workouts, "friday")).toEqual({ workout: workouts[0], daysAhead: 3 });
+        expect(findNextPlanned(workouts, "monday")).toEqual({ workout: workouts[1], daysAhead: 3 });
+    });
+
+    it("renvoie la même séance la semaine suivante si c'est la seule", () => {
+        expect(findNextPlanned([workouts[0]], "monday")).toEqual({ workout: workouts[0], daysAhead: 7 });
+        expect(findNextPlanned([workouts[2]], "monday")).toBeNull();
     });
 });

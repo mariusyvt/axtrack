@@ -1,35 +1,26 @@
 @use "../variables" as *;
 
-// Tient sur un écran : la liste des dernières séances prend la place restante.
+// Tient sur un écran sans défiler : les dernières séances prennent la place restante.
 .home-page {
   height: calc(100dvh - #{$safe-top} - #{$safe-bottom} - #{$nav-height} - #{$nav-offset} - #{$spacing-6});
   padding-bottom: 0;
-  gap: $spacing-5;
-
-  &__rest {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: $spacing-1;
-  }
+  overflow: hidden;
 
   &__recent {
     flex: 1;
     min-height: 0;
   }
 
-  // Colonne qui passe à la ligne : les cartes en trop partent dans une colonne masquée.
+  // Colonne qui passe à la ligne : une carte qui ne tient pas entière part dans une colonne masquée.
   &__recent-list {
-    $row-gap: $spacing-2;
-
     list-style: none;
     flex: 1;
-    min-height: 72px;
+    min-height: 0;
     display: flex;
     flex-direction: column;
     flex-wrap: wrap;
     align-content: flex-start;
-    row-gap: $row-gap;
+    row-gap: $spacing-2;
     column-gap: 100vw;
     overflow: hidden;
 
@@ -37,44 +28,75 @@
       width: 100%;
     }
   }
-}
 
-// Statistiques compactes sur une ligne.
-.stat-strip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: $spacing-3 0;
+  // Stats en simple bandeau (sans fond) : moins de gris, les cartes ressortent.
+  .stat-grid--compact {
+    gap: 0;
 
-  &__item {
-    display: flex;
-    flex-direction: column-reverse;
-    align-items: center;
-    gap: 2px;
-    min-width: 0;
-    padding: 0 $spacing-1;
+    .stat-card {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding-block: $spacing-1;
 
-    & + & {
-      border-left: 1px solid $border;
+      & + .stat-card {
+        border-left: 1px solid $border-strong;
+      }
     }
   }
 
-  &__label {
+  // Détails discrets : le nom de la séance ressort.
+  .history-card__meta {
+    color: $muted;
+  }
+}
+
+// Séance du jour ou jour de repos (avec rappel de la prochaine séance).
+.rest-card {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  // Élément principal de l'accueil : un cran plus clair que les autres cartes.
+  background: $card-raised;
+
+  &--link {
+    transition: transform 120ms ease;
+
+    &:active {
+      transform: scale(0.985);
+    }
+
+    // Séance à lancer : orange, comme les cartes de séance.
+    .rest-card__title {
+      color: $secondary;
+    }
+  }
+
+  &__eyebrow {
     font-size: $text-xs;
+    font-weight: $weight-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: $muted;
   }
 
-  &__value {
-    font-size: $text-md;
-    font-weight: $weight-semibold;
+  &__title {
+    @include display-title(44px, $weight-black);
     color: $text-strong;
-    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  &__unit {
-    margin-left: 2px;
-    font-size: $text-2xs;
-    font-weight: $weight-medium;
-    color: $muted;
+  &__next {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-2;
+    font-size: $text-sm;
+    color: $text;
+
+    strong {
+      color: $secondary;
+    }
   }
 }

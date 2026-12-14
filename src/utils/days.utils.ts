@@ -44,3 +44,17 @@ export const getCurrentWeek = (now: Date = new Date()): WeekDay[] => {
         };
     });
 };
+
+/** Prochaine séance planifiée après `today` (jusqu'à la semaine suivante), avec le nombre de jours d'attente. */
+export const findNextPlanned = <T extends { day_of_week: DayOfWeek | null }>(
+    workouts: T[],
+    today: DayOfWeek
+): { workout: T; daysAhead: number } | null => {
+    const start = DAYS.findIndex((d) => d.value === today);
+    for (let daysAhead = 1; daysAhead <= 7; daysAhead++) {
+        const day = DAYS[(start + daysAhead) % 7].value;
+        const workout = workouts.find((w) => w.day_of_week === day);
+        if (workout) return { workout, daysAhead };
+    }
+    return null;
+};

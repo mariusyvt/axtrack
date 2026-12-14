@@ -5,6 +5,28 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: $spacing-3;
+
+  // 4 colonnes sur une ligne (accueil) : cartes resserrées.
+  &--compact {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: $spacing-2;
+
+    .stat-card {
+      align-items: center;
+      padding: $spacing-3 $spacing-1;
+      text-align: center;
+    }
+
+    .stat-card__value {
+      font-size: $text-md;
+      overflow-wrap: normal;
+      white-space: nowrap;
+    }
+
+    .stat-card__unit {
+      font-size: $text-2xs;
+    }
+  }
 }
 
 .stat-card {
