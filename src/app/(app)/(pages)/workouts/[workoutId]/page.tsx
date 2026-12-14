@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Ellipsis, Pencil, Trash } from "lucide-react";
+import { ChevronRight, Ellipsis, Pencil, Trash } from "lucide-react";
 import { deleteWorkout } from "@/api/services/workout.service";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useWorkout } from "@/hooks/useWorkout";
@@ -18,7 +19,7 @@ import OptionsSheet from "@/components/ui/OptionsSheet";
 import AddButton from "@/components/ui/AddButton";
 import SessionCard from "@/components/workouts/SessionCard";
 import ExerciseItem from "@/components/workouts/ExerciseItem";
-import LastSessionCard from "@/components/workouts/LastSessionCard";
+import LastWorkoutSessionCard from "@/components/workouts/LastWorkoutSessionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ErrorState from "@/components/ui/ErrorState";
 import Loader from "@/components/Loader";
@@ -116,11 +117,17 @@ export default function WorkoutDetailPage() {
             <SessionCard running={running} onStart={handleStart} onFinish={handleFinish} disabled={count === 0 && !running} />
 
             {lastSession && (
-                <LastSessionCard
-                    performedAt={lastSession.performed_at}
-                    notes={lastSession.notes}
-                    href={`/history?workout=${lastSession.workout_id}`}
-                />
+                <Section
+                    title="Dernière séance"
+                    aside={
+                        <Link href={`/history?workout=${lastSession.workout_id}`} className="history-link">
+                            Voir tout
+                            <ChevronRight size={14} aria-hidden="true" />
+                        </Link>
+                    }
+                >
+                    <LastWorkoutSessionCard session={lastSession} />
+                </Section>
             )}
 
             <Section title="Exercices" aside={running && count > 0 ? `${done}/${count}` : undefined}>

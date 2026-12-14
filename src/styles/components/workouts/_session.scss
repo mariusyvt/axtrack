@@ -6,7 +6,8 @@
   justify-content: space-between;
   gap: $spacing-3;
   padding: $spacing-4;
-  background: $card;
+  // Élément principal de la page séance : un cran plus clair que les autres cartes.
+  background: $card-raised;
   border: 1px solid $border;
   border-radius: $radius-xl;
 

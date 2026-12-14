@@ -54,6 +54,25 @@
     font-variant-numeric: tabular-nums;
   }
 
+  // Durée et charge (dernière séance) : chiffres en police de texte, plus lisibles que la police display.
+  &__summary {
+    font-size: $text-md;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__notes {
+    font-size: $text-sm;
+    font-style: italic;
+    color: $muted;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
   &__chevron {
     flex-shrink: 0;
     color: $muted;
