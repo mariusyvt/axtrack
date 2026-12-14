@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Ellipsis, Pencil, Trash } from "lucide-react";
+import { ArrowLeft, Ellipsis, History, Pencil, Trash } from "lucide-react";
 import {
     addSet,
     addSupersetSet,
@@ -19,7 +19,6 @@ import { useCheckedSets } from "@/hooks/useCheckedSets";
 import { useFeedback } from "@/hooks/useFeedback";
 import { useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { useLastPerformance } from "@/hooks/useSessionHistory";
-import LastSessionCard from "@/components/workouts/LastSessionCard";
 import { getActiveIndex, getSupersetNames, groupSetsByNumber } from "@/utils/workout.utils";
 import {
     formatSetDuration,
@@ -295,6 +294,15 @@ export default function ExerciseDetailPage() {
                             <ArrowLeft size={20} />
                         </Link>
                         <div className="exercise-carousel__actions">
+                            {lastPerformance && (
+                                <Link
+                                    href={`/history?tab=exercises&exercise=${exercise.id}`}
+                                    className="exercise-carousel__btn"
+                                    aria-label="Historique de l'exercice"
+                                >
+                                    <History size={20} />
+                                </Link>
+                            )}
                             <button type="button" className="exercise-carousel__btn" aria-label="Options de l'exercice" onClick={() => setMenuOpen(true)}>
                                 <Ellipsis size={20} />
                             </button>
@@ -306,14 +314,6 @@ export default function ExerciseDetailPage() {
 
             <div className="page-shell exercise-detail__body">
                 {exercise.rest_seconds ? <RestTimer exerciseId={exercise.id} durationSeconds={exercise.rest_seconds} /> : null}
-
-                {lastPerformance && (
-                    <LastSessionCard
-                        performedAt={lastPerformance.performed_at}
-                        notes={lastPerformance.notes}
-                        href={`/history?tab=exercises&exercise=${exercise.id}`}
-                    />
-                )}
 
                 <Section title="Séries" aside={`${doneCount}/${groups.length}`}>
                     <div className="set-table" aria-busy={busy}>
