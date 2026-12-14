@@ -58,7 +58,7 @@ export default function PageHeader({ title, eyebrow, subtitle, backHref, history
                 </div>
             )}
             <div className="page-header__titles">
-                {eyebrow && <p className="page-header__eyebrow">{eyebrow}</p>}
+                {eyebrow && <div className="page-header__eyebrow">{eyebrow}</div>}
                 {titleAction ? (
                     <div className="page-header__title-row">
                         <h1 className="page-header__title">{title}</h1>

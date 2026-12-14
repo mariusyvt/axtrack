@@ -36,6 +36,12 @@ $landing-width: 1120px;
     max-width: 520px;
   }
 
+  &__main {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+  }
+
   &__footer {
     padding-top: $spacing-6;
     padding-bottom: $spacing-8;

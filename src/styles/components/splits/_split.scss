@@ -1,0 +1,89 @@
+@use "../../variables" as *;
+
+// Pastille du split actif au-dessus du titre de l'onglet Séances.
+.split-switch {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-1;
+  max-width: 100%;
+  margin-bottom: $spacing-2;
+  padding: $spacing-1 $spacing-3;
+  border: 1px solid $border-strong;
+  border-radius: $radius-full;
+  background: $card;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $text-strong;
+  transition: transform 150ms ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.split-list {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: $spacing-2;
+    min-height: 56px;
+    padding-right: $spacing-1;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $background;
+
+    &--active {
+      border-color: $primary;
+    }
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: $spacing-2 $spacing-3;
+    text-align: left;
+  }
+
+  &__name {
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    font-size: $text-sm;
+    color: $muted;
+  }
+
+  &__check {
+    flex-shrink: 0;
+    color: $primary;
+  }
+
+  &__more {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: $radius-full;
+    color: $muted;
+  }
+}

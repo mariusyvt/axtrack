@@ -123,7 +123,7 @@ export default function LandingPage() {
                 <span className="landing__brand">AxTrack</span>
             </header>
 
-            <main>
+            <main className="landing__main">
                 <section className="landing-hero landing__container">
                     <div className="landing-hero__content">
                         <Suspense fallback={null}>

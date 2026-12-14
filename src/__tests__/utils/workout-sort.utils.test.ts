@@ -5,6 +5,7 @@ import { WorkoutSummary } from "@/types/workout.types";
 const w = (id: number, over: Partial<WorkoutSummary>): WorkoutSummary => ({
     id,
     user_id: "u",
+    split_id: 1,
     category_id: 1,
     name: `S${id}`,
     day_of_week: null,

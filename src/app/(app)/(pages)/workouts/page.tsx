@@ -4,6 +4,8 @@ import { ArrowDownAZ, ArrowUpDown, CalendarDays, Clock, FilePlus, History, Plus,
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useWorkouts } from "@/hooks/useWorkouts";
+import { useSplits } from "@/hooks/useSplits";
+import SplitSwitcher from "@/components/splits/SplitSwitcher";
 import WorkoutCard from "@/components/workouts/WorkoutCard";
 import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
@@ -18,6 +20,7 @@ const SORT_ICONS = { day: CalendarDays, updated: Clock, created: FilePlus, name:
 
 export default function WorkoutsPage() {
     const { workouts, loading, error, refresh } = useWorkouts();
+    const { splits, active, refresh: refreshSplits } = useSplits();
     const count = workouts.length;
     const [sort, setSort] = useState<WorkoutSort>(DEFAULT_WORKOUT_SORT);
     const [sortOpen, setSortOpen] = useState(false);
@@ -34,11 +37,17 @@ export default function WorkoutsPage() {
         writeJson(STORAGE_KEYS.workoutsSort, value);
     };
 
+    const onSplitsChange = async (workoutsChanged: boolean) => {
+        // `refresh` force le rechargement et vide le cache partagé avec l'accueil.
+        await Promise.all([refreshSplits(), workoutsChanged && refresh()]);
+    };
+
     return (
         <main className="page-shell">
             <PageHeader
                 root
                 title="Séances"
+                eyebrow={<SplitSwitcher splits={splits} active={active} onChange={onSplitsChange} />}
                 titleAction={
                     <div className="page-header__title-actions">
                         <Link href="/history" className="circle-btn" aria-label="Historique des séances">
@@ -59,7 +68,7 @@ export default function WorkoutsPage() {
                 <ErrorState message={error} onRetry={refresh} />
             ) : count === 0 ? (
                 <EmptyState
-                    message="Aucune séance enregistrée pour le moment"
+                    message={active ? `Aucune séance dans « ${active.name} »` : "Aucune séance enregistrée pour le moment"}
                     action={
                         <Link href="/workouts/new" className="btn btn--primary btn--auto">
                             <Plus size={18} aria-hidden="true" />

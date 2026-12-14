@@ -17,6 +17,7 @@ export interface Category {
 export interface Workout {
     id: number;
     user_id: string;
+    split_id: number;
     category_id: number;
     name: string;
     day_of_week: DayOfWeek | null;
