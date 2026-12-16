@@ -15,18 +15,19 @@ import { formatDate } from "@/utils/format.utils";
 import { buildProgression, formatMetric } from "@/utils/history.utils";
 
 interface ExercisesTabProps {
+    /** Exercice de la bibliothèque (historique de toutes les séances qui l'utilisent). */
     exerciseId: number | null;
-    onExerciseChange: (exerciseId: number) => void;
+    onExerciseChange: (libraryExerciseId: number) => void;
 }
 
 const METRIC_LABEL = { weight: "Poids max", reps: "Reps max", duration: "Durée max" } as const;
 
 export default function ExercisesTab({ exerciseId, onExerciseChange }: ExercisesTabProps) {
     const performed = usePerformedExercises();
-    const known = performed.exercises.some((e) => e.exercise_id === exerciseId);
+    const known = performed.exercises.some((e) => e.library_exercise_id === exerciseId);
     // Sans choix (ou exercice sans historique), on montre le dernier réalisé.
-    const selectedId = known ? exerciseId : (performed.exercises[0]?.exercise_id ?? null);
-    const selected = performed.exercises.find((e) => e.exercise_id === selectedId);
+    const selectedId = known ? exerciseId : (performed.exercises[0]?.library_exercise_id ?? null);
+    const selected = performed.exercises.find((e) => e.library_exercise_id === selectedId);
     const history = useExerciseHistory(selectedId);
     const progression = useMemo(
         () => buildProgression(history.items, selected?.exercise_type ?? "reps"),

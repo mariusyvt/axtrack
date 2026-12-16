@@ -18,6 +18,8 @@ export interface SessionSet {
     id: number;
     /** `null` si l'exercice a été supprimé depuis. */
     exercise_id: number | null;
+    /** Exercice de la bibliothèque (`null` s'il a été supprimé de la bibliothèque). */
+    library_exercise_id: number | null;
     exercise_name: string;
     exercise_type: ExerciseType;
     kind: SessionSetKind;
@@ -95,9 +97,11 @@ export interface ExerciseHistoryList {
     offset: number;
 }
 
-/** Exercice présent dans l'historique (`GET /sessions/exercises`). */
+/** Exercice de la bibliothèque présent dans l'historique (`GET /sessions/exercises`). */
 export interface PerformedExercise {
+    /** Une de ses utilisations. */
     exercise_id: number;
+    library_exercise_id: number;
     exercise_name: string;
     exercise_type: ExerciseType;
     last_performed_at: string;

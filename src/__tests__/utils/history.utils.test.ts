@@ -13,6 +13,7 @@ import {
 const set = (overrides: Partial<SessionSet>): SessionSet => ({
     id: 1,
     exercise_id: 3,
+    library_exercise_id: 7,
     exercise_name: "Squat",
     exercise_type: "reps",
     kind: "set",
@@ -46,11 +47,11 @@ describe("historique", () => {
         const groups = groupSetsByExercise([
             set({ id: 1 }),
             set({ id: 2, set_number: 2 }),
-            set({ id: 3, exercise_id: null, exercise_name: "Dips" }),
+            set({ id: 3, exercise_id: null, library_exercise_id: 9, exercise_name: "Dips" }),
         ]);
-        expect(groups.map((g) => [g.name, g.exerciseId, g.sets.length])).toEqual([
-            ["Squat", 3, 2],
-            ["Dips", null, 1],
+        expect(groups.map((g) => [g.name, g.exerciseId, g.libraryExerciseId, g.sets.length])).toEqual([
+            ["Squat", 3, 7, 2],
+            ["Dips", null, 9, 1],
         ]);
     });
 

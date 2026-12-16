@@ -19,6 +19,8 @@ import { useCheckedSets } from "@/hooks/useCheckedSets";
 import { useFeedback } from "@/hooks/useFeedback";
 import { useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { useLastPerformance } from "@/hooks/useSessionHistory";
+import { useLibraryExercise } from "@/hooks/useLibrary";
+import { formatUsageList } from "@/utils/library.utils";
 import { getActiveIndex, getSupersetNames, groupSetsByNumber } from "@/utils/workout.utils";
 import {
     formatSetDuration,
@@ -94,6 +96,7 @@ export default function ExerciseDetailPage() {
     const { checked, toggle } = useCheckedSets(exerciseId);
     const { session, start, isRunning } = useWorkoutSession();
     const lastPerformance = useLastPerformance(exerciseId);
+    const libraryExercise = useLibraryExercise(exercise?.library_exercise_id);
     const { alert, confirm, toast } = useFeedback();
 
     const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -280,6 +283,7 @@ export default function ExerciseDetailPage() {
         activeIndex === -1 || index < activeIndex ? "done" : index === activeIndex ? "active" : "upcoming";
 
     const doneCount = groups.filter((g) => checkedIds.has(g.set.id)).length;
+    const sharedWith = libraryExercise ? formatUsageList(libraryExercise.usages, exercise.id) : "";
 
     return (
         <main className="exercise-detail">
@@ -296,7 +300,7 @@ export default function ExerciseDetailPage() {
                         <div className="exercise-carousel__actions">
                             {lastPerformance && (
                                 <Link
-                                    href={`/history?tab=exercises&exercise=${exercise.id}`}
+                                    href={`/history?tab=exercises&exercise=${exercise.library_exercise_id}`}
                                     className="exercise-carousel__btn"
                                     aria-label="Historique de l'exercice"
                                 >
@@ -315,7 +319,11 @@ export default function ExerciseDetailPage() {
             <div className="page-shell exercise-detail__body">
                 {exercise.rest_seconds ? <RestTimer exerciseId={exercise.id} durationSeconds={exercise.rest_seconds} /> : null}
 
-                <Section title="Séries" aside={`${doneCount}/${groups.length}`}>
+                <Section
+                    title="Séries"
+                    aside={`${doneCount}/${groups.length}`}
+                    hint={sharedWith ? `Aussi dans : ${sharedWith} · historique et réglages partagés.` : undefined}
+                >
                     <div className="set-table" aria-busy={busy}>
                         <div className="set-table__head" aria-hidden="true">
                             <span>Série</span>

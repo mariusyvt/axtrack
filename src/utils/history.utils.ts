@@ -42,6 +42,8 @@ export const groupByMonth = <T extends { performed_at: string }>(items: T[]): Mo
 export interface ExerciseSets {
     key: string;
     exerciseId: number | null;
+    /** Exercice de la bibliothèque : clé de l'onglet « Exercices » de l'historique. */
+    libraryExerciseId: number | null;
     name: string;
     type: ExerciseType;
     sets: SessionSet[];
@@ -58,6 +60,7 @@ export const groupSetsByExercise = (sets: SessionSet[]): ExerciseSets[] => {
             groups.set(key, {
                 key,
                 exerciseId: set.exercise_id,
+                libraryExerciseId: set.library_exercise_id,
                 name: set.exercise_name,
                 type: set.exercise_type,
                 sets: [set],

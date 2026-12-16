@@ -5,10 +5,20 @@ import { useRouter } from "next/navigation";
 import { ArrowDownWideNarrow, ArrowLeft, Armchair, Cable, MoveVertical, Pencil, RectangleHorizontal, Shield, X, Zap } from "lucide-react";
 import { createExercise, getExercise } from "@/api/services/exercise.service";
 import { ExerciseEditPlanError, runExerciseEditPlan } from "@/api/services/exercise-edit.service";
-import { Exercise, ExerciseType } from "@/types/exercise.types";
+import { Exercise, ExerciseType, LibraryExercise } from "@/types/exercise.types";
 import { buildExerciseEditPlan, exerciseToForm } from "@/utils/exercise-edit.utils";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useFeedback } from "@/hooks/useFeedback";
+import { useLibraryExercise, useLibraryExercises } from "@/hooks/useLibrary";
+import {
+    defaultUsage,
+    filterLibrarySuggestions,
+    formatUsage,
+    formatUsageList,
+    prefillFromUsage,
+    selectLibraryExercise,
+    unlinkLibraryExercise,
+} from "@/utils/library.utils";
 import {
     buildExercisePayload,
     createEmptyExerciseForm,
@@ -36,6 +46,7 @@ import Stepper from "@/components/ui/Stepper";
 import Segmented, { SegmentedOption } from "@/components/ui/Segmented";
 import AddButton from "@/components/ui/AddButton";
 import IconBox from "@/components/ui/IconBox";
+import Chip from "@/components/ui/Chip";
 import StickyFooter from "@/components/ui/StickyFooter";
 import HandIcon from "@/components/icons/HandIcon";
 import SupersetSheet from "@/components/exercises/SupersetSheet";
@@ -73,6 +84,16 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
     const [step, setStep] = useState<ExerciseStep>("identity");
 
     const isEdit = exercise !== undefined;
+    const library = useLibraryExercises(!isEdit);
+    /** Édition : autres séances qui partagent le nom et les réglages. */
+    const libraryDetail = useLibraryExercise(exercise?.library_exercise_id);
+    const sharedWith = libraryDetail ? formatUsageList(libraryDetail.usages, exercise?.id) : "";
+    const [selectedLibrary, setSelectedLibrary] = useState<LibraryExercise | null>(null);
+    const [sourceUsageId, setSourceUsageId] = useState<number | null>(null);
+    const [prefilling, setPrefilling] = useState(false);
+    // Dernière utilisation demandée : ignore les réponses arrivées dans le désordre.
+    const prefillRequest = useRef(0);
+    const suggestions = selectedLibrary ? [] : filterLibrarySuggestions(library, form.name);
     const isDuration = form.type === "duration";
     const backHref = isEdit ? `/exercises/${exercise.id}` : `/workouts/${workoutId}`;
     const set = (patch: Partial<ExerciseFormState>) => setForm((f) => ({ ...f, ...patch }));
@@ -81,10 +102,10 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
 
     const canSubmit = form.name.trim().length > 0 && !submitting;
 
-    const steps = getExerciseSteps(form.type);
+    const steps = getExerciseSteps(form.type, form.libraryExerciseId !== null);
     const stepIndex = Math.min(steps.indexOf(step), steps.length - 1);
     const isLastStep = stepIndex === steps.length - 1;
-    const canContinue = canContinueExerciseStep(step, form) && !submitting;
+    const canContinue = canContinueExerciseStep(step, form) && !submitting && !prefilling;
 
     const goTo = (index: number) => {
         setStep(steps[index]);
@@ -158,6 +179,39 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
         }
     };
 
+    /** Pré-remplit séries, repos et techniques depuis une séance qui utilise déjà l'exercice. */
+    const loadUsage = async (exerciseId: number) => {
+        const request = ++prefillRequest.current;
+        setSourceUsageId(exerciseId);
+        setPrefilling(true);
+        try {
+            const source = (await getExercise(exerciseId)).data;
+            if (request === prefillRequest.current) setForm((f) => prefillFromUsage(f, source));
+        } catch (err) {
+            if (request === prefillRequest.current) toast(getErrorMessage(err, "Impossible de reprendre les séries"), "error");
+        } finally {
+            if (request === prefillRequest.current) setPrefilling(false);
+        }
+    };
+
+    const chooseLibrary = (item: LibraryExercise) => {
+        setSelectedLibrary(item);
+        setSourceUsageId(null);
+        setForm((f) => selectLibraryExercise(f, item));
+        const usage = defaultUsage(item);
+        if (usage) void loadUsage(usage.exercise_id);
+        setStep("sets");
+        window.scrollTo({ top: 0 });
+    };
+
+    const clearLibrary = () => {
+        prefillRequest.current++;
+        setPrefilling(false);
+        setSelectedLibrary(null);
+        setSourceUsageId(null);
+        setForm(unlinkLibraryExercise);
+    };
+
     const saveSuperset = (draft: SupersetDraft) => {
         const next =
             supersetIndex === -1 || supersetIndex === null
@@ -169,8 +223,25 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
         setSupersetIndex(null);
     };
 
-    const nameSection = (
+    const librarySection = selectedLibrary && (
         <Section title="Nom">
+            <div className="card card--padded library-selected">
+                <span className="library-selected__text">
+                    <span className="library-selected__name">{selectedLibrary.name}</span>
+                    <span className="library-selected__meta">
+                        {selectedLibrary.type === "duration" ? "Durée" : "Répétitions"}
+                        {selectedLibrary.usages.length > 0 && ` · ${formatUsageList(selectedLibrary.usages)}`}
+                    </span>
+                </span>
+                <button type="button" className="library-selected__clear" aria-label="Créer un autre exercice" onClick={clearLibrary}>
+                    <X size={16} />
+                </button>
+            </div>
+        </Section>
+    );
+
+    const nameSection = (
+        <Section title="Nom" hint={isEdit && sharedWith ? `Le nom change aussi dans : ${sharedWith}.` : undefined}>
             <div className="card card--padded">
                 <input
                     id="exercise-name"
@@ -184,12 +255,44 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
                     onChange={(e) => set({ name: e.target.value })}
                 />
             </div>
+            {suggestions.length > 0 && (
+                <div className="library-suggestions">
+                    <span className="library-suggestions__label">Dans ta bibliothèque</span>
+                    <ul className="library-suggestions__list">
+                        {suggestions.map((item) => (
+                            <li key={item.id}>
+                                <button type="button" className="library-suggestions__option" onClick={() => chooseLibrary(item)}>
+                                    <span className="library-suggestions__name">{item.name}</span>
+                                    <span className="library-suggestions__meta">
+                                        {item.usages.length > 0 ? formatUsageList(item.usages) : "Pas encore dans une séance"}
+                                    </span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
         </Section>
     );
 
     const typeSection = (
         <Section title="Type">
             <Segmented label="Type d'exercice" options={TYPE_OPTIONS} value={form.type} onChange={(type) => set({ type })} />
+        </Section>
+    );
+
+    const sourceSection = selectedLibrary && selectedLibrary.usages.length > 0 && (
+        <Section title="Pré-rempli depuis">
+            <div className="chip-group" role="group" aria-label="Séance d'origine des séries">
+                {selectedLibrary.usages.map((u) => (
+                    <Chip
+                        key={u.exercise_id}
+                        label={formatUsage(u)}
+                        selected={sourceUsageId === u.exercise_id}
+                        onClick={() => void loadUsage(u.exercise_id)}
+                    />
+                ))}
+            </div>
         </Section>
     );
 
@@ -300,7 +403,7 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
     );
 
     const settingsSection = (
-        <Section title="Réglages">
+        <Section title="Réglages" hint={isEdit && sharedWith ? `Partagés avec : ${sharedWith}.` : undefined}>
             <div className="stack stack--sm">
                 <OptionCard id="grip" icon={<HandIcon size={20} />} title="Prise" checked={form.gripEnabled} onChange={(gripEnabled) => set({ gripEnabled })}>
                     <input
@@ -333,7 +436,9 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
     );
 
     const stepSections: Record<ExerciseStep, ReactNode> = {
-        identity: (
+        identity: selectedLibrary ? (
+            librarySection
+        ) : (
             <>
                 {nameSection}
                 {typeSection}
@@ -341,6 +446,7 @@ export default function ExerciseForm({ workoutId, exercise: initialExercise }: E
         ),
         sets: (
             <>
+                {sourceSection}
                 {setsSection}
                 {restSection}
             </>

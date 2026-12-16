@@ -47,6 +47,8 @@ export interface MachineSettingDraft {
 export interface ExerciseFormState {
     name: string;
     type: ExerciseType;
+    /** Exercice choisi dans la bibliothèque : nom, type et réglages repris (réglages partagés, non envoyés). */
+    libraryExerciseId: number | null;
     sets: string;
     weight: string;
     reps: string;
@@ -66,6 +68,7 @@ export interface ExerciseFormState {
 export const createEmptyExerciseForm = (): ExerciseFormState => ({
     name: "",
     type: "reps",
+    libraryExerciseId: null,
     sets: "",
     weight: "",
     reps: "",
@@ -126,6 +129,7 @@ const validateGrip = (form: ExerciseFormState): string | null => {
 
 /** Réglages machine cochés + prise (à valider avant avec `validateGrip`). */
 const buildSettings = (form: ExerciseFormState): { settings?: CreateSettingPayload[] } => {
+    if (form.libraryExerciseId !== null) return {};
     const settings: CreateSettingPayload[] = MACHINE_SETTINGS.filter((n) => form.settings[n]?.enabled).map((n) => ({
         name: n,
         type: "int",
@@ -136,6 +140,10 @@ const buildSettings = (form: ExerciseFormState): { settings?: CreateSettingPaylo
 };
 
 export type BuildExerciseResult = { payload: CreateExercisePayload; error?: undefined } | { payload?: undefined; error: string };
+
+/** Exercice de la bibliothèque (par id) ou nouvel exercice (nom + type). */
+const buildIdentity = (form: ExerciseFormState, name: string) =>
+    form.libraryExerciseId !== null ? { library_exercise_id: form.libraryExerciseId } : { name, type: form.type };
 
 /**
  * Construit le corps de `POST /workouts/:id/exercises`.
@@ -166,8 +174,7 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
         if (gripError) return { error: gripError };
         return {
             payload: {
-                name,
-                type: "duration",
+                ...buildIdentity(form, name),
                 ...restField,
                 sets: { count, weight, duration_seconds: duration },
                 ...buildSettings(form),
@@ -180,7 +187,7 @@ export const buildExercisePayload = (form: ExerciseFormState): BuildExerciseResu
     const reps = parseRepsField(form.reps, "Exercice");
     if (typeof reps === "string") return { error: reps };
 
-    const payload: CreateExercisePayload = { name, type: "reps", ...restField, sets: { count, weight, reps } };
+    const payload: CreateExercisePayload = { ...buildIdentity(form, name), ...restField, sets: { count, weight, reps } };
 
     if (form.dropEnabled) {
         if (!form.dropWeight.trim() || !form.dropReps.trim()) {

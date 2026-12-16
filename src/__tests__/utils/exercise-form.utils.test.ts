@@ -76,14 +76,14 @@ describe("buildExercisePayload", () => {
     it("respecte les limites de l'API", () => {
         expect(buildExercisePayload(form({ sets: "0" })).error).toMatch(/entre 1 et 50/);
         expect(buildExercisePayload(form({ sets: "51" })).error).toMatch(/entre 1 et 50/);
-        expect(buildExercisePayload(form({ sets: "50" })).payload?.sets.count).toBe(50);
+        expect(buildExercisePayload(form({ sets: "50" })).payload?.sets?.count).toBe(50);
         const cardio = { name: "Pompes", type: "duration" as const };
-        expect(buildExercisePayload(form({ ...cardio, sets: "999" })).payload?.sets.count).toBe(999);
+        expect(buildExercisePayload(form({ ...cardio, sets: "999" })).payload?.sets?.count).toBe(999);
         expect(buildExercisePayload(form({ ...cardio, sets: "1000" })).error).toMatch(/entre 1 et 999/);
         expect(buildExercisePayload(form({ weight: "10000" })).error).toMatch(/poids invalide/);
-        expect(buildExercisePayload(form({ weight: "9999,99" })).payload?.sets.weight).toBe(9999.99);
+        expect(buildExercisePayload(form({ weight: "9999,99" })).payload?.sets?.weight).toBe(9999.99);
         expect(buildExercisePayload(form({ reps: "1001" })).error).toMatch(/reps invalide/);
-        expect(buildExercisePayload(form({ reps: "0" })).payload?.sets.reps).toBe(0);
+        expect(buildExercisePayload(form({ reps: "0" })).payload?.sets?.reps).toBe(0);
         expect(buildExercisePayload(form({ name: "x".repeat(101) })).error).toMatch(/100 caractères/);
     });
 
@@ -104,15 +104,15 @@ describe("exercice en durée", () => {
     });
 
     it("durée vide → 0 seconde", () => {
-        expect(buildExercisePayload(duration({ duration: "" })).payload?.sets.duration_seconds).toBe(0);
-        expect(buildExercisePayload(duration({ duration: "0:00" })).payload?.sets.duration_seconds).toBe(0);
+        expect(buildExercisePayload(duration({ duration: "" })).payload?.sets?.duration_seconds).toBe(0);
+        expect(buildExercisePayload(duration({ duration: "0:00" })).payload?.sets?.duration_seconds).toBe(0);
     });
 
     it("poids optionnel (0 par défaut), durée en secondes", () => {
         expect(buildExercisePayload(duration())).toEqual({
             payload: { name: "Planche", type: "duration", sets: { count: 4, weight: 0, duration_seconds: 90 } },
         });
-        expect(buildExercisePayload(duration({ weight: "10" })).payload?.sets.weight).toBe(10);
+        expect(buildExercisePayload(duration({ weight: "10" })).payload?.sets?.weight).toBe(10);
     });
 
     it("ignore dégressif et supersets", () => {
@@ -159,5 +159,26 @@ describe("temps de repos", () => {
         });
         expect(buildExercisePayload(form()).payload).not.toHaveProperty("rest_seconds");
         expect(buildExercisePayload(form({ rest: "0:00" }))).toHaveProperty("error");
+    });
+});
+
+describe("exercice de la bibliothèque", () => {
+    it("envoie library_exercise_id sans nom, type ni réglages", () => {
+        const result = buildExercisePayload(
+            form({ libraryExerciseId: 5, dropEnabled: true, dropWeight: "60", dropReps: "6", gripEnabled: true, grip: "Large" })
+        );
+        expect(result).toEqual({
+            payload: {
+                library_exercise_id: 5,
+                sets: { count: 4, weight: 100, reps: 8 },
+                drop_sets: { count: 4, weight: 60, reps: 6 },
+            },
+        });
+    });
+
+    it("exercice en durée", () => {
+        expect(buildExercisePayload(form({ libraryExerciseId: 2, type: "duration", reps: "", duration: "1:00" }))).toEqual({
+            payload: { library_exercise_id: 2, sets: { count: 4, weight: 100, duration_seconds: 60 } },
+        });
     });
 });

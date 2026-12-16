@@ -22,9 +22,10 @@ export interface SupersetSet extends ExerciseSet {
 
 export type SettingType = "int" | "string";
 
+/** Réglage machine : partagé par toutes les utilisations d'un exercice de la bibliothèque. */
 export interface ExerciseSetting extends Timestamps {
     id: number;
-    exercise_id: number;
+    library_exercise_id: number;
     name: string;
     type: SettingType;
     int_value: number | null;
@@ -35,9 +36,11 @@ export interface ExerciseSetting extends Timestamps {
 /** `reps` : poids × répétitions ; `duration` : poids (optionnel) × durée (planche, cardio). */
 export type ExerciseType = "reps" | "duration";
 
+/** Exercice d'une séance : une utilisation d'un exercice de la bibliothèque (nom, réglages et historique partagés). */
 export interface Exercise extends Timestamps {
     id: number;
     workout_id: number;
+    library_exercise_id: number;
     name: string;
     type: ExerciseType;
     position: number;
@@ -75,15 +78,41 @@ export type CreateSettingPayload =
     | { name: string; type: "int"; int_value: number }
     | { name: string; type: "string"; string_value: string };
 
-/** Corps de `POST /workouts/:id/exercises` (création complète en une transaction). */
-export interface CreateExercisePayload {
-    name: string;
-    type: ExerciseType;
+interface CreateExerciseBlocks {
     rest_seconds?: number;
-    sets: WorkingSetBlock;
+    /** Absent : séries, dégressifs, supersets (et repos) recopiés de la dernière utilisation. */
+    sets?: WorkingSetBlock;
     drop_sets?: SetBlock;
     supersets?: SupersetBlock[];
+    /** Ajoutés aux réglages partagés (ceux qui existent déjà sous ce nom sont ignorés). */
     settings?: CreateSettingPayload[];
+}
+
+/**
+ * Corps de `POST /workouts/:id/exercises` (création complète en une transaction) :
+ * par nom (relié à l'exercice de la bibliothèque du même nom et type s'il existe) ou par `library_exercise_id`.
+ */
+export type CreateExercisePayload = CreateExerciseBlocks &
+    ({ name: string; type: ExerciseType; library_exercise_id?: never } | { library_exercise_id: number; name?: never; type?: never });
+
+/** Séance qui utilise un exercice de la bibliothèque. */
+export interface LibraryExerciseUsage {
+    exercise_id: number;
+    workout: { id: number; name: string; split: { id: number; name: string } };
+}
+
+/** Exercice de la bibliothèque (`GET /library/exercises`). */
+export interface LibraryExercise extends Timestamps {
+    id: number;
+    name: string;
+    type: ExerciseType;
+    usages: LibraryExerciseUsage[];
+    last_performed_at: string | null;
+}
+
+/** `GET /library/exercises/:id` : avec les réglages partagés. */
+export interface LibraryExerciseDetail extends LibraryExercise {
+    settings: ExerciseSetting[];
 }
 
 export interface PatchExercisePayload {

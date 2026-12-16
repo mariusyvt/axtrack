@@ -96,8 +96,8 @@ export default function HistorySessionPage() {
                         key={ex.key}
                         title={ex.name}
                         aside={
-                            ex.exerciseId !== null && (
-                                <Link href={`/history?tab=exercises&exercise=${ex.exerciseId}`} className="history-link">
+                            ex.libraryExerciseId !== null && (
+                                <Link href={`/history?tab=exercises&exercise=${ex.libraryExerciseId}`} className="history-link">
                                     <TrendingUp size={14} aria-hidden="true" />
                                     Progression
                                 </Link>

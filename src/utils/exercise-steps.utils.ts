@@ -10,9 +10,14 @@ export const EXERCISE_STEP_META: Record<ExerciseStep, { title: string; hint: str
     settings: { title: "Réglages", hint: "Prise et réglages de la machine à retenir.", optional: true },
 };
 
-/** Étapes de création ; pas de techniques pour un exercice en durée. */
-export const getExerciseSteps = (type: ExerciseType): ExerciseStep[] =>
-    type === "duration" ? ["identity", "sets", "settings"] : ["identity", "sets", "techniques", "settings"];
+/**
+ * Étapes de création ; pas de techniques pour un exercice en durée,
+ * ni de réglages pour un exercice de la bibliothèque (déjà partagés, modifiables depuis l'exercice).
+ */
+export const getExerciseSteps = (type: ExerciseType, fromLibrary = false): ExerciseStep[] => {
+    const steps: ExerciseStep[] = type === "duration" ? ["identity", "sets", "settings"] : ["identity", "sets", "techniques", "settings"];
+    return fromLibrary ? steps.filter((s) => s !== "settings") : steps;
+};
 
 /** Champs remis à zéro quand on passe une étape facultative. */
 export const skipExerciseStep = (step: ExerciseStep): Partial<ExerciseFormState> => {
@@ -39,7 +44,7 @@ export const canContinueExerciseStep = (step: ExerciseStep, form: ExerciseFormSt
  * `null` si on peut avancer, sinon le message d'erreur.
  */
 export const validateExerciseStep = (step: ExerciseStep, form: ExerciseFormState): string | null => {
-    const steps = getExerciseSteps(form.type);
+    const steps = getExerciseSteps(form.type, form.libraryExerciseId !== null);
     const later = steps.slice(steps.indexOf(step) + 1);
     const partial = later.reduce<ExerciseFormState>((f, s) => ({ ...f, ...skipExerciseStep(s) }), form);
 

@@ -17,6 +17,11 @@ describe("création d'exercice par étapes", () => {
         expect(getExerciseSteps("duration")).toEqual(["identity", "sets", "settings"]);
     });
 
+    it("pas d'étape réglages pour un exercice de la bibliothèque (réglages partagés)", () => {
+        expect(getExerciseSteps("reps", true)).toEqual(["identity", "sets", "techniques"]);
+        expect(getExerciseSteps("duration", true)).toEqual(["identity", "sets"]);
+    });
+
     it("« Suivant » exige le nom puis les valeurs des séries", () => {
         expect(canContinueExerciseStep("identity", form({ name: " " }))).toBe(false);
         expect(canContinueExerciseStep("identity", form({ sets: "" }))).toBe(true);

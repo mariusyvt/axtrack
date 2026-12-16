@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getErrorMessage } from "@/api/config/api.config";
-import { getExerciseHistory } from "@/api/services/exercise.service";
+import { getLibraryExerciseHistory } from "@/api/services/library.service";
 import { getPerformedExercises, getSession, getSessions } from "@/api/services/session.service";
 import { ExerciseHistoryEntry, PerformedExercise, WorkoutSessionRecord } from "@/types/session.types";
 import { computeWeekStats, WeekStats } from "@/utils/stats.utils";
@@ -74,12 +74,13 @@ export const useSessionsHistory = (workoutId: number | null) => {
 };
 
 /** Séances où l'exercice a été réalisé. */
-export const useExerciseHistory = (exerciseId: number | null) => {
+/** Historique d'un exercice de la bibliothèque, toutes séances confondues. */
+export const useExerciseHistory = (libraryExerciseId: number | null) => {
     const fetchPage = useCallback<PageFetcher<ExerciseHistoryEntry>>(
-        async (offset) => (await getExerciseHistory(exerciseId!, { limit: PAGE_SIZE, offset })).data,
-        [exerciseId]
+        async (offset) => (await getLibraryExerciseHistory(libraryExerciseId!, { limit: PAGE_SIZE, offset })).data,
+        [libraryExerciseId]
     );
-    return usePaginated(exerciseId ? fetchPage : null);
+    return usePaginated(libraryExerciseId ? fetchPage : null);
 };
 
 /** Totaux du mois en cours (toutes séances ou un entraînement). Secondaire : `null` en cas d'erreur. */

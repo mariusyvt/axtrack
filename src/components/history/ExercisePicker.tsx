@@ -5,24 +5,19 @@ import { Check, ChevronDown, Search } from "lucide-react";
 import BottomSheet from "@/components/ui/BottomSheet";
 import IconInput from "@/components/ui/IconInput";
 import { PerformedExercise } from "@/types/session.types";
+import { normalizeSearch as normalize } from "@/utils/library.utils";
 
 interface ExercisePickerProps {
     exercises: PerformedExercise[];
     value: number | null;
-    onChange: (exerciseId: number) => void;
+    onChange: (libraryExerciseId: number) => void;
 }
-
-const normalize = (s: string) =>
-    s
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase();
 
 /** Sélecteur d'exercice : bouton façon champ qui ouvre un panneau avec recherche. */
 export default function ExercisePicker({ exercises, value, onChange }: ExercisePickerProps) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
-    const selected = exercises.find((e) => e.exercise_id === value);
+    const selected = exercises.find((e) => e.library_exercise_id === value);
     const filtered = useMemo(
         () => exercises.filter((e) => normalize(e.exercise_name).includes(normalize(query.trim()))),
         [exercises, query]
@@ -54,18 +49,18 @@ export default function ExercisePicker({ exercises, value, onChange }: ExerciseP
                 )}
                 <ul className="history-picker__list">
                     {filtered.map((e) => (
-                        <li key={e.exercise_id}>
+                        <li key={e.library_exercise_id}>
                             <button
                                 type="button"
-                                className={`history-picker__option ${e.exercise_id === value ? "history-picker__option--selected" : ""}`}
-                                aria-pressed={e.exercise_id === value}
+                                className={`history-picker__option ${e.library_exercise_id === value ? "history-picker__option--selected" : ""}`}
+                                aria-pressed={e.library_exercise_id === value}
                                 onClick={() => {
-                                    onChange(e.exercise_id);
+                                    onChange(e.library_exercise_id);
                                     close();
                                 }}
                             >
                                 <span>{e.exercise_name}</span>
-                                {e.exercise_id === value && <Check size={18} aria-hidden="true" />}
+                                {e.library_exercise_id === value && <Check size={18} aria-hidden="true" />}
                             </button>
                         </li>
                     ))}

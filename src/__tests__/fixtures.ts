@@ -20,6 +20,7 @@ export const supersetRow = (name: string, set_number: number, weight: number, re
 export const makeExercise = (partial: Partial<Exercise> = {}): Exercise => ({
     id: 1,
     workout_id: 1,
+    library_exercise_id: 1,
     name: "Squat",
     type: "reps",
     position: 0,

@@ -5,7 +5,7 @@ import { makeExercise, row, supersetRow } from "../fixtures";
 
 const setting = (partial: Partial<ExerciseSetting>): ExerciseSetting => ({
     id: 50,
-    exercise_id: 1,
+    library_exercise_id: 1,
     name: "Réglage Banc",
     type: "int",
     int_value: 4,

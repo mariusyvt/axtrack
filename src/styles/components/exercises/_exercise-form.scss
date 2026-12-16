@@ -188,3 +188,94 @@
 .metric-grid--lead > :first-child {
   grid-column: 1 / -1;
 }
+
+// Suggestions de la bibliothèque sous le champ nom.
+.library-suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-2;
+  margin-top: $spacing-3;
+
+  &__label {
+    font-size: $text-xs;
+    font-weight: $weight-semibold;
+    color: $muted;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-2;
+  }
+
+  &__option {
+    width: 100%;
+    min-height: 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: $spacing-2 $spacing-4;
+    border-radius: $radius-md;
+    background: $card;
+    border: 1px solid $border;
+    text-align: left;
+    transition: border-color $transition;
+
+    &:hover,
+    &:focus-visible {
+      border-color: $border-strong;
+    }
+  }
+
+  &__name {
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+  }
+
+  &__meta {
+    font-size: $text-xs;
+    color: $muted;
+  }
+}
+
+// Exercice de la bibliothèque choisi.
+.library-selected {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__name {
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    color: $text-strong;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__meta {
+    font-size: $text-xs;
+    color: $muted;
+  }
+
+  &__clear {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: $radius-full;
+    color: $muted;
+    background: $card-raised;
+  }
+}
