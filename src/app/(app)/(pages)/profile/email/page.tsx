@@ -41,7 +41,7 @@ export default function ChangeEmailPage() {
 
     return (
         <main className="page-shell page-shell--form">
-            <PageHeader title="Adresse email" backHref="/profile/informations" />
+            <PageHeader title="Adresse email" backHref="/profile/account" />
 
             {sent ? (
                 <p className="form-success" role="status">

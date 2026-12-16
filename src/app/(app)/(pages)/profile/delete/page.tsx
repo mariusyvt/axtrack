@@ -47,7 +47,7 @@ export default function DeleteAccountPage() {
 
     return (
         <main className="page-shell delete-page">
-            <PageHeader title="Supprimer le compte" backHref="/profile" />
+            <PageHeader title="Supprimer le compte" backHref="/profile/account" />
 
             <div className="danger-card">
                 <IconBox tone="danger">

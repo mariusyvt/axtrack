@@ -30,7 +30,7 @@ export default function ChangePasswordPage() {
 
     return (
         <main className="page-shell page-shell--form">
-            <PageHeader title="Mot de passe" backHref="/profile" />
+            <PageHeader title="Mot de passe" backHref="/profile/account" />
 
             <form className="page-form" onSubmit={handleSubmit} noValidate>
                 <Section title="Modifier le mot de passe">
