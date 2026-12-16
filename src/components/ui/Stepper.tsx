@@ -10,7 +10,7 @@ interface StepperProps {
     label: string;
 }
 
-/** Sélecteur − valeur + (remplace le Picker roue 0–10 du RN). */
+/** Sélecteur − valeur + (bornes `min`/`max`, 0–10 par défaut). */
 export default function Stepper({ value, onChange, min = 0, max = 10, label }: StepperProps) {
     return (
         <div className="stepper" role="group" aria-label={label}>
