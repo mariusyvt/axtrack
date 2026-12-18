@@ -4,23 +4,24 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Ellipsis, History, Pencil, Trash } from "lucide-react";
+import { deleteExercise } from "@/api/services/exercise.service";
+import { queueWrite } from "@/api/offline/sync";
 import {
-    addSet,
-    addSupersetSet,
-    deleteExercise,
-    deleteSetRow,
-    updateExercise,
-    updateSetRow,
-} from "@/api/services/exercise.service";
+    applyOp,
+    discardExerciseOps,
+    generateId,
+    newTempId,
+    onSetIdRemapped,
+    OutboxOp,
+    replaceSetId,
+} from "@/api/offline/queue";
 import { getErrorMessage } from "@/api/config/api.config";
-import { Exercise, ExerciseSet, SetKind } from "@/types/exercise.types";
+import { AddSetPayload, Exercise, ExerciseSet, SetKind } from "@/types/exercise.types";
 import { useExercise } from "@/hooks/useExercise";
 import { useCheckedSets } from "@/hooks/useCheckedSets";
 import { useFeedback } from "@/hooks/useFeedback";
 import { useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { useLastPerformance } from "@/hooks/useSessionHistory";
-import { useLibraryExercise } from "@/hooks/useLibrary";
-import { formatUsageList } from "@/utils/library.utils";
 import { getActiveIndex, getSupersetNames, groupSetsByNumber } from "@/utils/workout.utils";
 import {
     formatSetDuration,
@@ -93,18 +94,15 @@ export default function ExerciseDetailPage() {
     const router = useRouter();
     const exerciseId = Number(useParams<{ exerciseId: string }>().exerciseId);
     const { exercise, setExercise, loading, error, refresh } = useExercise(exerciseId);
-    const { checked, toggle } = useCheckedSets(exerciseId);
+    const { checked, toggle, reload: reloadChecked } = useCheckedSets(exerciseId);
     const { session, start, isRunning } = useWorkoutSession();
     const lastPerformance = useLastPerformance(exerciseId);
-    const libraryExercise = useLibraryExercise(exercise?.library_exercise_id);
     const { alert, confirm, toast } = useFeedback();
 
     const [drafts, setDrafts] = useState<Record<string, string>>({});
     const [menuOpen, setMenuOpen] = useState(false);
     const [busy, setBusy] = useState(false);
     const pending = useRef(new Map<string, PendingEdit>());
-    // Valeur confirmée par le serveur avant la première modification en attente (rollback).
-    const snapshots = useRef(new Map<string, number>());
 
     const groups = useMemo(() => (exercise ? groupSetsByNumber(exercise) : []), [exercise]);
     // Ignore les identifiants de séries supprimées entre-temps.
@@ -124,17 +122,40 @@ export default function ExerciseDetailPage() {
 
     useEffect(() => () => void flushPending(), [flushPending]);
 
-    /** `completed` = toutes les séries cochées ; synchronisé avec l'API si besoin. */
+    // Série ajoutée hors ligne enfin créée par l'API : elle prend son identifiant définitif à l'écran.
+    useEffect(
+        () =>
+            onSetIdRemapped((id, from, to) => {
+                if (id !== exerciseId) return;
+                setExercise((e) => (e ? replaceSetId(e, from, to) : e));
+                reloadChecked();
+            }),
+        [exerciseId, setExercise, reloadChecked]
+    );
+
+    /** Ajout / suppression de séries : appliqué tout de suite à l'écran, envoyé en arrière-plan (même hors ligne). */
+    const writeSets = (current: Exercise, ops: Parameters<typeof queueWrite>[0][]): Exercise => {
+        const queued = ops.map((op) => queueWrite(op));
+        if (queued.some((op) => !op)) {
+            void refresh(true);
+            return current;
+        }
+        const endpoint = `/exercises/${current.id}`;
+        const next = (queued as OutboxOp[]).reduce(
+            (acc, op) => (applyOp(endpoint, { data: acc }, op) as { data: Exercise }).data,
+            current
+        );
+        setExercise(next);
+        return next;
+    };
+
+    /** `completed` = toutes les séries cochées ; envoyé à l'API en arrière-plan (même hors ligne). */
     const syncCompleted = useCallback(
         async (current: Exercise, ids: Set<number>) => {
             const allChecked = current.sets.length > 0 && current.sets.every((s) => ids.has(s.id));
             if (allChecked === current.completed) return;
             setExercise((e) => (e ? { ...e, completed: allChecked } : e));
-            try {
-                await updateExercise(current.id, { completed: allChecked });
-            } catch {
-                setExercise((e) => (e ? { ...e, completed: current.completed } : e));
-            }
+            queueWrite({ type: "patch-exercise", exerciseId: current.id, payload: { completed: allChecked } });
         },
         [setExercise]
     );
@@ -157,30 +178,21 @@ export default function ExerciseDetailPage() {
         const newValue = value;
         autoStartSession();
 
-        if (!snapshots.current.has(key)) snapshots.current.set(key, Number(cell.row[field] ?? 0));
         setExercise((e) => (e ? patchRow(e, cell.kind, cell.row.id, field, newValue) : e));
 
         const existing = pending.current.get(key);
         if (existing) window.clearTimeout(existing.timer);
 
+        // Enregistrée localement puis envoyée en arrière-plan (réessayée tant que le réseau manque).
         const run = async () => {
             pending.current.delete(key);
-            try {
-                await updateSetRow(exercise.id, cell.kind, cell.row.id, { [field]: newValue });
-                if (!pending.current.has(key)) snapshots.current.delete(key);
-            } catch (err) {
-                const original = snapshots.current.get(key);
-                snapshots.current.delete(key);
-                if (original !== undefined) {
-                    setExercise((e) => (e ? patchRow(e, cell.kind, cell.row.id, field, original) : e));
-                }
-                setDrafts((d) => {
-                    const next = { ...d };
-                    delete next[key];
-                    return next;
-                });
-                toast(getErrorMessage(err, "La modification n'a pas pu être enregistrée"), "error");
-            }
+            queueWrite({
+                type: "patch-set",
+                exerciseId: exercise.id,
+                kind: cell.kind,
+                setId: cell.row.id,
+                payload: { [field]: newValue },
+            });
         };
         pending.current.set(key, { timer: window.setTimeout(run, DEBOUNCE_MS), run });
     };
@@ -212,16 +224,19 @@ export default function ExerciseDetailPage() {
         if (!exercise || busy) return;
         hapticTap();
         setBusy(true);
-        try {
-            await flushPending();
-            await addSet(exercise.id, "sets");
-            if (exercise.drop_set_enabled) await addSet(exercise.id, "drop-sets");
-            for (const name of getSupersetNames(exercise)) await addSupersetSet(exercise.id, name);
-        } catch (err) {
-            toast(getErrorMessage(err, "Impossible d'ajouter une nouvelle série"), "error");
-        }
-        const fresh = await refresh(true);
-        if (fresh) await syncCompleted(fresh, checkedIds);
+        await flushPending();
+        const add = (kind: SetKind, payload: AddSetPayload = {}) => ({
+            type: "add-set" as const,
+            exerciseId: exercise.id,
+            kind,
+            tempId: newTempId(),
+            payload: { ...payload, client_id: generateId() },
+        });
+        const ops = [add("sets")];
+        if (exercise.drop_set_enabled) ops.push(add("drop-sets"));
+        for (const name of getSupersetNames(exercise)) ops.push(add("supersets", { name }));
+        const next = writeSets(exercise, ops);
+        await syncCompleted(next, checkedIds);
         setBusy(false);
     };
 
@@ -233,17 +248,19 @@ export default function ExerciseDetailPage() {
         }
         const group = groups[index];
         setBusy(true);
-        try {
-            await flushPending();
-            for (const s of group.supersets) await deleteSetRow(exercise.id, "supersets", s.id);
-            if (group.dropSet) await deleteSetRow(exercise.id, "drop-sets", group.dropSet.id);
-            await deleteSetRow(exercise.id, "sets", group.set.id);
-            if (checked.includes(group.set.id)) toggle(group.set.id);
-        } catch (err) {
-            toast(getErrorMessage(err, "Impossible de supprimer la série"), "error");
-        }
-        const fresh = await refresh(true);
-        if (fresh) await syncCompleted(fresh, new Set([...checkedIds].filter((id) => id !== group.set.id)));
+        await flushPending();
+        const remove = (kind: SetKind, setId: number) => ({
+            type: "delete-set" as const,
+            exerciseId: exercise.id,
+            kind,
+            setId,
+        });
+        const ops = group.supersets.map((s) => remove("supersets", s.id));
+        if (group.dropSet) ops.push(remove("drop-sets", group.dropSet.id));
+        ops.push(remove("sets", group.set.id));
+        if (checked.includes(group.set.id)) toggle(group.set.id);
+        const next = writeSets(exercise, ops);
+        await syncCompleted(next, new Set([...checkedIds].filter((id) => id !== group.set.id)));
         setBusy(false);
     };
 
@@ -260,6 +277,7 @@ export default function ExerciseDetailPage() {
             pending.current.forEach((e) => window.clearTimeout(e.timer));
             pending.current.clear();
             await deleteExercise(exercise.id);
+            discardExerciseOps(exercise.id);
             writeCheckedSets(exercise.id, []);
             toast("Exercice supprimé");
             router.replace(`/workouts/${exercise.workout_id}`);
@@ -283,7 +301,6 @@ export default function ExerciseDetailPage() {
         activeIndex === -1 || index < activeIndex ? "done" : index === activeIndex ? "active" : "upcoming";
 
     const doneCount = groups.filter((g) => checkedIds.has(g.set.id)).length;
-    const sharedWith = libraryExercise ? formatUsageList(libraryExercise.usages, exercise.id) : "";
 
     return (
         <main className="exercise-detail">
@@ -322,7 +339,6 @@ export default function ExerciseDetailPage() {
                 <Section
                     title="Séries"
                     aside={`${doneCount}/${groups.length}`}
-                    hint={sharedWith ? `Aussi dans : ${sharedWith} · historique et réglages partagés.` : undefined}
                 >
                     <div className="set-table" aria-busy={busy}>
                         <div className="set-table__head" aria-hidden="true">

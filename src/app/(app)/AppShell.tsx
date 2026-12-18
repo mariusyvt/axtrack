@@ -9,6 +9,8 @@ import { RestTimerProvider } from "@/context/RestTimerContext";
 import { useAuth } from "@/hooks/useAuth";
 import BottomNavbar, { isBottomNavHidden } from "@/components/BottomNavbar";
 import InstallPrompt from "@/components/InstallPrompt";
+import { watchStaleChunks } from "@/utils/chunk-reload.utils";
+import OfflineSync from "@/components/OfflineSync";
 
 function LayoutContent({ children }: { children: React.ReactNode }) {
     const { isAuthenticated } = useAuth();
@@ -19,6 +21,7 @@ function LayoutContent({ children }: { children: React.ReactNode }) {
         <div className={`app ${withNav ? "app--with-nav" : ""}`}>
             {children}
             {isAuthenticated && <BottomNavbar />}
+            {isAuthenticated && <OfflineSync />}
             <InstallPrompt />
         </div>
     );
@@ -29,6 +32,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
             navigator.serviceWorker.register("/sw.js").catch(() => {});
         }
+        return watchStaleChunks();
     }, []);
 
     return (

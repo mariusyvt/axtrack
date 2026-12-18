@@ -3,8 +3,11 @@ import { ApiResponse } from "@/types/api.types";
 import { Workout, WorkoutDetail, WorkoutPayload, WorkoutSummary } from "@/types/workout.types";
 import { WorkoutSessionPayload, WorkoutSessionRecord } from "@/types/session.types";
 
-export const getWorkouts = async () =>
-    apiFetchJson<ApiResponse<WorkoutSummary[]>>("/workouts", { method: "GET" });
+/** Sans `splitId` : séances du split actif. */
+export const getWorkouts = async (splitId?: number) =>
+    apiFetchJson<ApiResponse<WorkoutSummary[]>>(splitId ? `/workouts?split_id=${splitId}` : "/workouts", {
+        method: "GET",
+    });
 
 export const getWorkout = async (id: number) =>
     apiFetchJson<ApiResponse<WorkoutDetail>>(`/workouts/${id}`, { method: "GET" });

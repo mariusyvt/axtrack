@@ -11,6 +11,11 @@ import { STORAGE_KEYS } from "@/utils/constants";
 import Loader from "@/components/Loader";
 import { invalidateWorkoutsCache } from "@/hooks/useWorkouts";
 import { invalidateCategoriesCache } from "@/hooks/useCategories";
+import { useFeedback } from "@/hooks/useFeedback";
+import { clearCache, getOfflineUser, setOfflineUser, writeCache } from "@/api/offline/cache";
+import { clearOutbox, pendingCount } from "@/api/offline/queue";
+import { flushOutbox } from "@/api/offline/sync";
+import { resetOfflineWarmup } from "@/api/offline/prefetch";
 
 export interface AuthContextType {
     user: User | null;
@@ -30,7 +35,19 @@ const clearServiceWorkerCaches = () => {
     caches.keys().then((keys) => keys.forEach((key) => caches.delete(key))).catch(() => {});
 };
 
+/** Utilisateur connecté : son cache hors ligne est utilisé (celui d'un autre compte est supprimé). */
+const rememberOfflineUser = (user: User) => {
+    const previous = getOfflineUser();
+    if (previous && previous !== user.id) clearCache(previous);
+    setOfflineUser(user.id);
+    writeCache("/users/me", { status: "success", message: "", data: user });
+};
+
+/** Les modifications en attente sont gardées : elles seront envoyées à la prochaine connexion du même compte. */
 const clearLocalData = () => {
+    clearCache();
+    setOfflineUser(null);
+    resetOfflineWarmup();
     clearServiceWorkerCaches();
     clearAllCheckedSets();
     removeKey(STORAGE_KEYS.activeSession);
@@ -42,6 +59,7 @@ const clearLocalData = () => {
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const router = useRouter();
+    const { confirm } = useFeedback();
     const [user, setUserState] = useState<User | null>(null);
     const [isReady, setIsReady] = useState(false);
 
@@ -49,6 +67,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         let active = true;
         getMe()
             .then((me) => {
+                if (me) rememberOfflineUser(me);
                 if (active) setUserState(me);
             })
             .finally(() => {
@@ -73,10 +92,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const login = useCallback(async (signedInUser?: User) => {
         const me = signedInUser ?? (await getMe());
+        if (me) rememberOfflineUser(me);
         setUserState(me);
     }, []);
 
     const logout = useCallback(async () => {
+        if (!(await flushOutbox()) && pendingCount() > 0) {
+            const ok = await confirm({
+                title: "Modifications non envoyées",
+                message:
+                    "Certaines modifications n'ont pas encore pu être enregistrées. Elles seront perdues si vous vous déconnectez maintenant.",
+                confirmLabel: "Se déconnecter",
+                destructive: true,
+            });
+            if (!ok) return;
+        }
+        clearOutbox();
         try {
             await signOut();
         } catch {
@@ -85,11 +116,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUserState(null);
         clearLocalData();
         router.replace("/signin");
-    }, [router]);
+    }, [router, confirm]);
 
     const refreshUser = useCallback(async () => {
         const me = await getMe();
-        if (me) setUserState(me);
+        if (me) {
+            rememberOfflineUser(me);
+            setUserState(me);
+        }
     }, []);
 
     if (!isReady) return <Loader />;

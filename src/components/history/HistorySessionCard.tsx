@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { WorkoutSessionRecord } from "@/types/session.types";
+import { sessionHref } from "@/utils/history.utils";
 import { formatInteger, formatTotalDuration } from "@/utils/stats.utils";
 
 const DAY_FORMAT = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit" });
@@ -14,7 +15,7 @@ export default function HistorySessionCard({ session }: { session: WorkoutSessio
     ].filter(Boolean);
 
     return (
-        <Link href={`/history/${session.id}`} className="card history-card">
+        <Link href={sessionHref(session.id)} className="card history-card">
             <span className="history-card__body">
                 <span className="history-card__date">{DAY_FORMAT.format(new Date(session.performed_at))}</span>
                 <span className="history-card__name">{session.workout.name}</span>

@@ -5,6 +5,13 @@ export const STORAGE_KEYS = {
     restTimer: "axtrack.rest-timer",
     checkedPrefix: "axtrack.checked.",
     workoutsSort: "axtrack.workouts-sort",
+    // Mode hors ligne : utilisateur courant, réponses GET en cache et modifications en attente (par utilisateur).
+    offlineUser: "axtrack.offline-user",
+    cachePrefix: "axtrack.cache.",
+    cacheIndexPrefix: "axtrack.cache-index.",
+    outboxPrefix: "axtrack.outbox.",
+    /** Identifiants temporaires (séries ajoutées hors ligne) → identifiants attribués par l'API. */
+    outboxIdsPrefix: "axtrack.outbox-ids.",
     // Conservée à la déconnexion (clearLocalData ne vide que la séance, le repos et les séries cochées).
     installPromptDismissedAt: "axtrack.install-prompt.dismissed-at",
 } as const;

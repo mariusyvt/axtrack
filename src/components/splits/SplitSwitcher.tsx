@@ -5,6 +5,7 @@ import { Check, ChevronDown, Copy, MoreHorizontal, Pencil, Plus, Trash2 } from "
 import BottomSheet from "@/components/ui/BottomSheet";
 import OptionsSheet, { SheetOption } from "@/components/ui/OptionsSheet";
 import { createSplit, deleteSplit, duplicateSplit, updateSplit } from "@/api/services/split.service";
+import { flushOutbox, queueWrite } from "@/api/offline/sync";
 import { getErrorMessage } from "@/api/config/api.config";
 import { useFeedback } from "@/hooks/useFeedback";
 import { Split } from "@/types/split.types";
@@ -39,7 +40,15 @@ export default function SplitSwitcher({ splits, active, onChange }: SplitSwitche
     const activate = (split: Split) => {
         setOpen(false);
         if (split.is_active) return;
-        run(() => updateSplit(split.id, { is_active: true }), "Impossible de changer de split", true);
+        // Envoyé en arrière-plan : fonctionne aussi sans réseau (séances du split préchargées).
+        run(
+            async () => {
+                queueWrite({ type: "activate-split", splitId: split.id, payload: { is_active: true } });
+                await flushOutbox();
+            },
+            "Impossible de changer de split",
+            true
+        );
     };
 
     const create = async () => {

@@ -63,22 +63,6 @@
     }
   }
 
-  // Centré entre le bouton retour (40px) et les actions (2 × 40px).
-  &__compact-title {
-    position: absolute;
-    left: 50%;
-    bottom: 20px;
-    transform: translate(-50%, 50%);
-    max-width: calc(100% - 2 * (#{$page-padding} + 80px + #{$spacing-3}));
-    font-size: $text-md;
-    font-weight: $weight-black;
-    text-transform: uppercase;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    pointer-events: none;
-  }
-
   // Boutons ronds sombres translucides sur fond orange.
   &__btn {
     width: 40px;

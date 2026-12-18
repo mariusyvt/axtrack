@@ -97,9 +97,6 @@ export default function ExerciseCarousel({ name, updatedAt, settings, toolbar, s
             <div className="exercise-carousel__compact" hidden={!compact}>
                 <div className="exercise-carousel__toolbar">
                     {toolbar}
-                    <span className="exercise-carousel__compact-title" aria-hidden="true">
-                        {name}
-                    </span>
                 </div>
             </div>
 

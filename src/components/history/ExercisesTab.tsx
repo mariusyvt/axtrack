@@ -12,7 +12,7 @@ import ProgressChart from "@/components/history/ProgressChart";
 import SessionSetList from "@/components/history/SessionSetList";
 import { useExerciseHistory, usePerformedExercises } from "@/hooks/useHistory";
 import { formatDate } from "@/utils/format.utils";
-import { buildProgression, formatMetric } from "@/utils/history.utils";
+import { buildProgression, formatMetric, sessionHref } from "@/utils/history.utils";
 
 interface ExercisesTabProps {
     /** Exercice de la bibliothèque (historique de toutes les séances qui l'utilisent). */
@@ -76,7 +76,7 @@ export default function ExercisesTab({ exerciseId, onExerciseChange }: Exercises
                         <ul className="list">
                             {history.items.map((entry) => (
                                 <li key={entry.id} className="card card--padded history-entry">
-                                    <Link href={`/history/${entry.id}`} className="history-entry__head">
+                                    <Link href={sessionHref(entry.id)} className="history-entry__head">
                                         <span className="history-entry__date">{formatDate(new Date(entry.performed_at))}</span>
                                         <span className="history-entry__workout">{entry.workout.name}</span>
                                     </Link>

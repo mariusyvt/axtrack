@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getExercise } from "@/api/services/exercise.service";
 import { Exercise } from "@/types/exercise.types";
 import { getErrorMessage } from "@/api/config/api.config";
+import { useRefreshOnDrop } from "@/hooks/useRefreshOnDrop";
 
 /** Exercice complet : séries, drop sets, supersets et réglages (`GET /exercises/:id`). */
 export const useExercise = (exerciseId: number) => {
@@ -37,6 +38,7 @@ export const useExercise = (exerciseId: number) => {
     useEffect(() => {
         load();
     }, [load]);
+    useRefreshOnDrop(() => load(true));
 
     return { exercise, setExercise, loading, error, refresh: (silent = true) => load(silent) };
 };

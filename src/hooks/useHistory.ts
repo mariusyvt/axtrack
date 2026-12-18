@@ -162,7 +162,7 @@ export const useSessionDetail = (sessionId: number) => {
     }, [sessionId]);
 
     useEffect(() => {
-        if (Number.isInteger(sessionId) && sessionId > 0) load();
+        if (Number.isInteger(sessionId) && sessionId !== 0) load();
         else {
             setLoading(false);
             setError("Séance introuvable.");

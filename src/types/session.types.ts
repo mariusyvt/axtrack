@@ -9,6 +9,8 @@ export interface WorkoutSessionPayload {
     performed_at: string;
     /** Séries principales cochées : l'API les copie dans l'historique (avec dégressifs et supersets). */
     set_ids?: number[];
+    /** UUID généré par l'app : rejouer l'envoi (hors ligne) ne crée jamais de doublon. */
+    client_id?: string;
 }
 
 export type SessionSetKind = "set" | "drop_set" | "superset";
@@ -50,6 +52,8 @@ export interface WorkoutSessionRecord {
     notes: string | null;
     performed_at: string;
     created_at: string;
+    /** UUID fourni à l'enregistrement (hors ligne). */
+    client_id?: string | null;
     workout: { id: number; name: string };
     sets: SessionSet[];
 }

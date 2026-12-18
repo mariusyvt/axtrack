@@ -18,6 +18,9 @@ const MONTHS = [
 ];
 
 /** 1er du mois 00:00 (heure locale). */
+/** Lien vers le détail d'une séance (adresse unique, disponible hors ligne). */
+export const sessionHref = (id: number) => `/history/session?id=${id}`;
+
 export const getMonthStart = (now: Date = new Date()): Date => new Date(now.getFullYear(), now.getMonth(), 1);
 
 export interface MonthGroup<T> {

@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { createWorkoutSession } from "@/api/services/workout.service";
-import { updateExercise } from "@/api/services/exercise.service";
-import { getErrorMessage } from "@/api/config/api.config";
+import { queueWrite } from "@/api/offline/sync";
+import { generateId, newTempId } from "@/api/offline/queue";
 import { useWorkout } from "@/hooks/useWorkout";
 import { useElapsed, useWorkoutSession } from "@/hooks/useWorkoutSession";
 import { useFeedback } from "@/hooks/useFeedback";
@@ -57,8 +56,13 @@ export default function FinishWorkoutPage() {
             return;
         }
         setSubmitting(true);
-        try {
-            await createWorkoutSession(workoutId, {
+        // Enregistrée localement puis envoyée en arrière-plan : la validation fonctionne aussi sans réseau.
+        queueWrite({
+            type: "create-session",
+            workoutId,
+            tempId: newTempId(),
+            payload: {
+                client_id: generateId(),
                 duration_seconds: Math.min(MAX_DURATION, Math.max(1, duration)),
                 total_weight: totals.totalWeight,
                 volume: totals.volume,
@@ -66,16 +70,11 @@ export default function FinishWorkoutPage() {
                 notes: notes.trim() || null,
                 set_ids: collectCheckedSetIds(workout.exercises),
                 performed_at: new Date().toISOString(),
-            });
-        } catch (err) {
-            setSubmitting(false);
-            await alert(getErrorMessage(err, "Une erreur est survenue lors de la sauvegarde de la séance"), "Erreur");
-            return;
-        }
-
-        await Promise.allSettled(
-            workout.exercises.filter((e) => e.completed).map((e) => updateExercise(e.id, { completed: false }))
-        );
+            },
+        });
+        workout.exercises
+            .filter((e) => e.completed)
+            .forEach((e) => queueWrite({ type: "patch-exercise", exerciseId: e.id, payload: { completed: false } }));
         clearAllCheckedSets();
         if (running) clear();
         toast("Séance enregistrée");

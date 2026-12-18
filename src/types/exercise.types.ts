@@ -12,6 +12,8 @@ export interface ExerciseSet extends Timestamps {
     reps: number;
     /** Séries de travail d'un exercice `duration` (secondes). */
     duration_seconds?: number;
+    /** UUID fourni à l'ajout hors ligne (anti-doublon). */
+    client_id?: string | null;
 }
 
 export type DropSet = ExerciseSet;

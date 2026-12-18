@@ -35,5 +35,8 @@ export const useCheckedSets = (exerciseId: number) => {
         [exerciseId]
     );
 
-    return { checked, toggle, prune };
+    /** Relit les séries cochées (identifiants remplacés après un ajout hors ligne). */
+    const reload = useCallback(() => setChecked(readCheckedSets(exerciseId)), [exerciseId]);
+
+    return { checked, toggle, prune, reload };
 };

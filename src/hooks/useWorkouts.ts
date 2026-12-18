@@ -5,6 +5,7 @@ import { getWorkouts } from "@/api/services/workout.service";
 import { WorkoutSummary } from "@/types/workout.types";
 import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage } from "@/api/config/api.config";
+import { useRefreshOnDrop } from "@/hooks/useRefreshOnDrop";
 
 let cache: WorkoutSummary[] | null = null;
 let inflight: Promise<WorkoutSummary[]> | null = null;
@@ -60,6 +61,7 @@ export const useWorkouts = () => {
     useEffect(() => {
         load();
     }, [load]);
+    useRefreshOnDrop(() => load(true));
 
     return { workouts, loading, error, refresh: () => load(true) };
 };

@@ -1,4 +1,7 @@
 import { ApiError, FieldError } from "@/types/api.types";
+import { cacheResponse, isCacheable, readCache, removeCache } from "@/api/offline/cache";
+import { applyPending } from "@/api/offline/queue";
+import { deriveHistory, isHistoryEndpoint } from "@/api/offline/history";
 
 export const API_CONFIG = {
     baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "",
@@ -78,7 +81,59 @@ export const apiFetch = async (endpoint: string, options: ApiFetchOptions = {}):
     return response;
 };
 
+/** Délai au-delà duquel on sert la copie en cache plutôt que d'attendre un réseau trop lent. */
+const CACHED_GET_TIMEOUT_MS = 6000;
+
+/** Erreur réseau (pas de réponse de l'API) : hors ligne, DNS, délai dépassé… */
+export const isNetworkError = (error: unknown) =>
+    error instanceof Error &&
+    (error as ApiError).status === undefined &&
+    (error.name === "TypeError" || error.name === "AbortError");
+
+/**
+ * GET mis en cache : le réseau d'abord, la dernière réponse connue sinon (hors ligne ou réseau trop lent).
+ * Les modifications encore en file d'attente sont réappliquées sur la réponse du serveur.
+ */
+const cachedGetJson = async <T>(endpoint: string, options: ApiFetchOptions): Promise<T> => {
+    const history = isHistoryEndpoint(endpoint);
+    const cached = readCache<T>(endpoint);
+    // Historique : recalculé à partir de toutes les séances en cache, plus celles en attente d'envoi.
+    const fallback = (): T | undefined => {
+        if (!history) return cached;
+        const derived = deriveHistory(endpoint);
+        return derived === undefined ? undefined : (applyPending(endpoint, derived) as T);
+    };
+    const hasFallback = history || cached !== undefined;
+    if (hasFallback && typeof navigator !== "undefined" && navigator.onLine === false) {
+        const offline = fallback();
+        if (offline !== undefined) return offline;
+    }
+
+    const controller = hasFallback && !options.signal ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), CACHED_GET_TIMEOUT_MS) : null;
+    try {
+        const response = await apiFetch(endpoint, { ...options, signal: controller?.signal ?? options.signal });
+        const raw = await response.json();
+        const data = applyPending(endpoint, raw) as T;
+        // Historique : réponse brute du serveur, les séances en attente sont réappliquées à chaque lecture.
+        cacheResponse(endpoint, history ? raw : data);
+        return data;
+    } catch (error) {
+        if (hasFallback && isNetworkError(error)) {
+            const offline = fallback();
+            if (offline !== undefined) return offline;
+        }
+        if ((error as ApiError).status === 404) removeCache(endpoint);
+        throw error;
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+};
+
 export const apiFetchJson = async <T = unknown>(endpoint: string, options: ApiFetchOptions = {}): Promise<T> => {
+    if ((options.method ?? "GET").toUpperCase() === "GET" && isCacheable(endpoint)) {
+        return cachedGetJson<T>(endpoint, options);
+    }
     const response = await apiFetch(endpoint, options);
     return response.json();
 };

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getWorkout } from "@/api/services/workout.service";
 import { WorkoutDetail } from "@/types/workout.types";
 import { getErrorMessage } from "@/api/config/api.config";
+import { useRefreshOnDrop } from "@/hooks/useRefreshOnDrop";
 
 /** Séance complète avec ses exercices (`GET /workouts/:id`). */
 export const useWorkout = (workoutId: number) => {
@@ -38,6 +39,7 @@ export const useWorkout = (workoutId: number) => {
     useEffect(() => {
         load();
     }, [load]);
+    useRefreshOnDrop(() => load(true));
 
     return { workout, setWorkout, loading, error, refresh: (silent = true) => load(silent) };
 };

@@ -5,6 +5,7 @@ import { getSplits } from "@/api/services/split.service";
 import { Split } from "@/types/split.types";
 import { useAuth } from "@/hooks/useAuth";
 import { getErrorMessage } from "@/api/config/api.config";
+import { useRefreshOnDrop } from "@/hooks/useRefreshOnDrop";
 
 let cache: Split[] | null = null;
 
@@ -28,6 +29,7 @@ export const useSplits = () => {
     useEffect(() => {
         refresh();
     }, [refresh]);
+    useRefreshOnDrop(refresh);
 
     const active = splits.find((s) => s.is_active) ?? null;
 
