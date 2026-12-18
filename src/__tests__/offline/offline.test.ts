@@ -12,7 +12,7 @@ const jsonResponse = (status: number, body: unknown) =>
 const exerciseBody = (weight: number) => ({
     status: "success",
     message: "",
-    data: { id: 7, completed: false, sets: [{ id: 1, weight, reps: 10 }], drop_sets: [], supersets: [] },
+    data: { id: 7, sets: [{ id: 1, weight, reps: 10 }], drop_sets: [], supersets: [] },
 });
 
 const setWeight = (body: unknown) => (body as ReturnType<typeof exerciseBody>).data.sets[0].weight;
@@ -104,7 +104,7 @@ describe("synchronisation", () => {
     it("garde la file sans réseau ou si le serveur échoue", async () => {
         vi.useFakeTimers();
         vi.stubGlobal("fetch", vi.fn().mockRejectedValueOnce(new TypeError("Failed to fetch")));
-        enqueue({ type: "patch-exercise", exerciseId: 7, payload: { completed: true } });
+        enqueue({ type: "patch-set", exerciseId: 7, kind: "sets", setId: 3, payload: { reps: 8 } });
         expect(await flushOutbox()).toBe(false);
 
         vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(jsonResponse(503, {})));
@@ -188,7 +188,6 @@ describe("ajout et suppression de séries", () => {
         message: "",
         data: {
             id: 7,
-            completed: false,
             drop_set_enabled: false,
             sets: [
                 { id: 1, set_number: 1, weight: 50, reps: 10 },

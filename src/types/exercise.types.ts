@@ -47,7 +47,6 @@ export interface Exercise extends Timestamps {
     type: ExerciseType;
     position: number;
     drop_set_enabled: boolean;
-    completed: boolean;
     /** Temps de repos entre les séries (secondes) ; `null` = pas de minuteur. */
     rest_seconds: number | null;
     sets: ExerciseSet[];
@@ -121,7 +120,6 @@ export interface PatchExercisePayload {
     name?: string;
     position?: number;
     drop_set_enabled?: boolean;
-    completed?: boolean;
     /** `null` retire le temps de repos. */
     rest_seconds?: number | null;
 }

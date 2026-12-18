@@ -72,9 +72,6 @@ export default function FinishWorkoutPage() {
                 performed_at: new Date().toISOString(),
             },
         });
-        workout.exercises
-            .filter((e) => e.completed)
-            .forEach((e) => queueWrite({ type: "patch-exercise", exerciseId: e.id, payload: { completed: false } }));
         clearAllCheckedSets();
         if (running) clear();
         toast("Séance enregistrée");

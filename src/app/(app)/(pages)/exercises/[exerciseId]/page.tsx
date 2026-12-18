@@ -149,17 +149,6 @@ export default function ExerciseDetailPage() {
         return next;
     };
 
-    /** `completed` = toutes les séries cochées ; envoyé à l'API en arrière-plan (même hors ligne). */
-    const syncCompleted = useCallback(
-        async (current: Exercise, ids: Set<number>) => {
-            const allChecked = current.sets.length > 0 && current.sets.every((s) => ids.has(s.id));
-            if (allChecked === current.completed) return;
-            setExercise((e) => (e ? { ...e, completed: allChecked } : e));
-            queueWrite({ type: "patch-exercise", exerciseId: current.id, payload: { completed: allChecked } });
-        },
-        [setExercise]
-    );
-
     /** Première action sur une série sans séance en cours : le chrono démarre (une autre séance n'est jamais remplacée). */
     const autoStartSession = () => {
         if (!exercise || session) return;
@@ -210,14 +199,8 @@ export default function ExerciseDetailPage() {
     const handleToggle = (setId: number) => {
         if (!exercise) return;
         hapticTap();
-        const next = new Set(checkedIds);
-        if (next.has(setId)) next.delete(setId);
-        else {
-            next.add(setId);
-            autoStartSession();
-        }
+        if (!checkedIds.has(setId)) autoStartSession();
         toggle(setId);
-        void syncCompleted(exercise, next);
     };
 
     const handleAddSet = async () => {
@@ -235,8 +218,7 @@ export default function ExerciseDetailPage() {
         const ops = [add("sets")];
         if (exercise.drop_set_enabled) ops.push(add("drop-sets"));
         for (const name of getSupersetNames(exercise)) ops.push(add("supersets", { name }));
-        const next = writeSets(exercise, ops);
-        await syncCompleted(next, checkedIds);
+        writeSets(exercise, ops);
         setBusy(false);
     };
 
@@ -259,8 +241,7 @@ export default function ExerciseDetailPage() {
         if (group.dropSet) ops.push(remove("drop-sets", group.dropSet.id));
         ops.push(remove("sets", group.set.id));
         if (checked.includes(group.set.id)) toggle(group.set.id);
-        const next = writeSets(exercise, ops);
-        await syncCompleted(next, new Set([...checkedIds].filter((id) => id !== group.set.id)));
+        writeSets(exercise, ops);
         setBusy(false);
     };
 

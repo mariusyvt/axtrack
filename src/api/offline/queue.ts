@@ -44,12 +44,6 @@ export type OutboxOp =
       }
     | {
           id: string;
-          type: "patch-exercise";
-          exerciseId: number;
-          payload: { completed: boolean };
-      }
-    | {
-          id: string;
           type: "create-session";
           workoutId: number;
           /** Identifiant affiché dans l'historique tant qu'elle n'est pas enregistrée. */
@@ -118,12 +112,6 @@ export const toRequest = (op: OutboxOp): OutboxRequest => {
                 endpoint: `/exercises/${op.exerciseId}/${op.kind}/${resolveTempId(op.setId)}`,
                 method: "DELETE",
             };
-        case "patch-exercise":
-            return {
-                endpoint: `/exercises/${op.exerciseId}`,
-                method: "PATCH",
-                json: op.payload,
-            };
         case "create-session":
             return {
                 endpoint: `/workouts/${op.workoutId}/sessions`,
@@ -155,7 +143,9 @@ const key = (userId: string) => `${STORAGE_KEYS.outboxPrefix}${userId}`;
 export const readOutbox = (userId: string | null = getOfflineUser()): OutboxOp[] => {
     if (!userId || typeof window === "undefined") return [];
     try {
-        return JSON.parse(window.localStorage.getItem(key(userId)) ?? "[]") as OutboxOp[];
+        const ops = JSON.parse(window.localStorage.getItem(key(userId)) ?? "[]") as { type: string }[];
+        // Ancien « exercice terminé » envoyé à l'API : calculé côté app désormais.
+        return ops.filter((op) => op.type !== "patch-exercise") as OutboxOp[];
     } catch {
         return [];
     }
@@ -269,7 +259,6 @@ const applyToExercise = (exercise: Exercise, op: OutboxOp): Exercise => {
     if (!("exerciseId" in op) || exercise.id !== op.exerciseId) return exercise;
     if (op.type === "add-set") return addRow(exercise, op);
     if (op.type === "delete-set") return deleteRow(exercise, op);
-    if (op.type === "patch-exercise" && exercise.id === op.exerciseId) return { ...exercise, ...op.payload };
     if (op.type === "patch-set" && exercise.id === op.exerciseId) {
         const listKey = LIST_KEY[op.kind];
         const list = exercise[listKey] as { id: number }[] | undefined;
@@ -454,7 +443,7 @@ export const discardOp = (op: OutboxOp) => {
 export const applyPending = (endpoint: string, body: unknown): unknown =>
     readOutbox().reduce((acc, op) => applyOp(endpoint, acc, op), body);
 
-const MERGEABLE = new Set<OutboxOp["type"]>(["patch-set", "patch-exercise"]);
+const MERGEABLE = new Set<OutboxOp["type"]>(["patch-set"]);
 
 /** Ids définitifs dès que connus (une série affichée avec son id temporaire peut déjà être créée). */
 const resolveIds = (op: OutboxOp): OutboxOp => {

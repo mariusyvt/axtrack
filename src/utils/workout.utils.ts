@@ -1,4 +1,12 @@
 import { DropSet, Exercise, ExerciseSet, SupersetSet } from "@/types/exercise.types";
+import { readCheckedSets } from "@/utils/storage.utils";
+
+/** Exercice terminé pendant la séance en cours : toutes ses séries sont cochées (état local à l'appareil). */
+export const isExerciseCompleted = (exercise: Pick<Exercise, "id" | "sets">): boolean => {
+    if (exercise.sets.length === 0) return false;
+    const checked = new Set(readCheckedSets(exercise.id));
+    return exercise.sets.every((s) => checked.has(s.id));
+};
 
 export interface WorkoutTotals {
     /** Σ (poids × reps) en kg, arrondi à 2 décimales. */

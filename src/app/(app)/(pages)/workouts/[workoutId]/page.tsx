@@ -12,6 +12,7 @@ import { useLastSession } from "@/hooks/useSessionHistory";
 import { useFeedback } from "@/hooks/useFeedback";
 import { invalidateWorkoutsCache } from "@/hooks/useWorkouts";
 import { clearAllCheckedSets } from "@/utils/storage.utils";
+import { isExerciseCompleted } from "@/utils/workout.utils";
 import { hapticTap } from "@/utils/haptics.utils";
 import PageHeader from "@/components/ui/PageHeader";
 import Section from "@/components/ui/Section";
@@ -100,7 +101,7 @@ export default function WorkoutDetailPage() {
     }
 
     const count = workout.exercises.length;
-    const done = workout.exercises.filter((e) => e.completed).length;
+    const done = workout.exercises.filter(isExerciseCompleted).length;
 
     return (
         <main className="page-shell workout-detail">

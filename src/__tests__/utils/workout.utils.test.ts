@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { computeWorkoutTotals, getActiveIndex, getSupersetNames, groupSetsByNumber } from "@/utils/workout.utils";
+import {
+    computeWorkoutTotals,
+    getActiveIndex,
+    getSupersetNames,
+    groupSetsByNumber,
+    isExerciseCompleted,
+} from "@/utils/workout.utils";
+import { clearAllCheckedSets, writeCheckedSets } from "@/utils/storage.utils";
 import { makeExercise, row, supersetRow } from "../fixtures";
 
 describe("computeWorkoutTotals", () => {
@@ -57,5 +64,24 @@ describe("groupSetsByNumber", () => {
         expect(getActiveIndex(groups, new Set([ids[0]]))).toBe(1);
         expect(getActiveIndex(groups, new Set([ids[0], ids[2]]))).toBe(1);
         expect(getActiveIndex(groups, new Set(ids))).toBe(-1);
+    });
+});
+
+describe("isExerciseCompleted", () => {
+    const exercise = makeExercise({ id: 4, sets: [row(1, 20, 10), row(2, 20, 10)] });
+    const [a, b] = exercise.sets.map((s) => s.id);
+
+    it("vrai seulement quand toutes les séries sont cochées", () => {
+        clearAllCheckedSets();
+        expect(isExerciseCompleted(exercise)).toBe(false);
+        writeCheckedSets(4, [a]);
+        expect(isExerciseCompleted(exercise)).toBe(false);
+        writeCheckedSets(4, [a, b]);
+        expect(isExerciseCompleted(exercise)).toBe(true);
+        clearAllCheckedSets();
+    });
+
+    it("faux sans série", () => {
+        expect(isExerciseCompleted(makeExercise({ id: 5 }))).toBe(false);
     });
 });
