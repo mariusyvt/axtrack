@@ -7,7 +7,7 @@ Le front est livré sous forme d'**image Docker Next.js standalone**, derrière 
 Le build se fait en trois étapes, sur `node:22-bookworm-slim` :
 
 1. **deps** : `npm ci`.
-2. **builder** : `npm run build`. Les arguments de build `NEXT_PUBLIC_API_URL` et `NEXT_PUBLIC_APP_URL` (URL du QR code de la landing, optionnelle) sont **figés dans le bundle**. Il faut donc reconstruire l'image si l'URL de l'API change.
+2. **builder** : `npm run build`. Les arguments de build `NEXT_PUBLIC_API_URL` et `NEXT_PUBLIC_APP_URL` (URL du QR code de la landing, de `metadataBase`, du sitemap et de robots.txt ; optionnelle mais nécessaire au référencement) sont **figés dans le bundle**. Il faut donc reconstruire l'image si l'URL de l'API change.
 3. **runner** :
    - copie de `.next/standalone`, `.next/static` et `public` ;
    - exécution en utilisateur `node`, non root, sur le port 3000 ;

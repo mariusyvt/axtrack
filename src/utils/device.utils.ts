@@ -17,6 +17,8 @@ export const LANDING_EXCLUDED_PATHS = [
     "/manifest.json",
     "/favicon.ico",
     "/favicon-32.png",
+    "/robots.txt",
+    "/sitemap.xml",
 ] as const;
 
 const matchesPath = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
@@ -26,6 +28,8 @@ export const isLandingExcludedPath = (pathname: string) => LANDING_EXCLUDED_PATH
 /**
  * Seuls les smartphones (`device.type === "mobile"` de `userAgent()`) accèdent à l'app.
  * Ordinateurs, tablettes et UA inconnus (dont iPadOS, qui s'annonce comme un Mac) voient la landing.
+ * Les robots aussi, même avec un UA smartphone (Googlebot indexe en mobile-first) : l'app, rendue
+ * côté client derrière une connexion, n'a aucun contenu indexable.
  */
-export const shouldShowLanding = (pathname: string, deviceType: string | undefined) =>
-    deviceType !== "mobile" && !isLandingExcludedPath(pathname);
+export const shouldShowLanding = (pathname: string, deviceType: string | undefined, isBot = false) =>
+    (isBot || deviceType !== "mobile") && !isLandingExcludedPath(pathname);

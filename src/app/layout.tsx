@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "@/styles/main.scss";
+import { SITE_NAME, SITE_URL } from "@/utils/seo.utils";
 import { INSTALL_CAPTURE_SCRIPT, VIEWPORT_FIT_SCRIPT } from "./head-scripts";
 
 const inter = Inter({
@@ -25,9 +26,11 @@ const mango = localFont({
 });
 
 export const metadata: Metadata = {
-    title: "AxTrack",
+    // Base des URL absolues (canonical, Open Graph) : https://${APP_DOMAIN} en production.
+    ...(SITE_URL && { metadataBase: new URL(SITE_URL) }),
+    title: SITE_NAME,
     description: "Suivi de musculation : séances, exercices, séries et chrono",
-    applicationName: "AxTrack",
+    applicationName: SITE_NAME,
     manifest: "/manifest.json",
     appleWebApp: {
         capable: true,

@@ -95,12 +95,22 @@ Aucun token n'est stocké côté client : la session repose uniquement sur le co
 
 L'app ne s'utilise que sur smartphone. `src/middleware.ts` lit l'User-Agent (`userAgent()` de `next/server`) :
 
-- `device.type === "mobile"` → requête inchangée (app) ;
-- sinon (ordinateur, tablette, iPad qui s'annonce comme un Mac, UA inconnu) → `rewrite` vers `/landing`, même URL et même query string.
+- `device.type === "mobile"` et pas un robot → requête inchangée (app) ;
+- sinon (ordinateur, tablette, iPad qui s'annonce comme un Mac, UA inconnu, robot d'indexation) → `rewrite` vers `/landing`, même URL et même query string.
 
-Restent accessibles sur tous les appareils (liens ouverts depuis un email) : `/verify-email`, `/reset-password`, `/email-change`, `/offline`, `/landing`, ainsi que les fichiers statiques. La liste et la décision sont dans `shouldShowLanding()` (`src/utils/device.utils.ts`, testée).
+Les robots (`isBot`) reçoivent la landing même avec un UA smartphone : Google indexe en mobile-first, et l'app, rendue côté client derrière une connexion, n'a aucun contenu indexable.
+
+Restent accessibles sur tous les appareils (liens ouverts depuis un email) : `/verify-email`, `/reset-password`, `/email-change`, `/offline`, `/legal`, `/landing`, `/robots.txt`, `/sitemap.xml`, ainsi que les fichiers statiques. La liste et la décision sont dans `shouldShowLanding()` (`src/utils/device.utils.ts`, testée).
 
 Le contenu d'une même URL dépend donc de l'appareil. Le middleware pose `Vary: User-Agent`, mais Next le remplace sur les pages App Router. Il pose donc aussi `Cache-Control: private, no-cache`, que Next conserve : aucun cache partagé ne mélange les deux versions.
+
+### Référencement (SEO)
+
+- Pages indexables : `/` (landing) et `/legal/*`, listées dans `src/app/sitemap.ts`. Les constantes (URL, titre, description, chemins publics et interdits) sont dans `src/utils/seo.utils.ts`.
+- `src/app/robots.ts` interdit l'exploration des pages d'authentification, des liens d'email, de `/offline` et de `/landing` (servie sur `/`, canonical `/`).
+- `src/app/(app)/layout.tsx` pose `noindex, nofollow` sur toute l'app.
+- `metadataBase` (layout racine), le sitemap et la ligne `Sitemap:` de robots.txt dérivent de `NEXT_PUBLIC_APP_URL`, figée au build. Sans elle, le sitemap est vide et les URL ne sont pas absolues.
+- La landing embarque des données structurées schema.org (`WebApplication`, JSON-LD).
 
 La landing est **structurellement** séparée de l'app : le layout racine ne contient que html/body/polices. `AppShell` (AuthProvider, service worker, BottomNavbar) et `.status-bar` ne sont montés que par `src/app/(app)/layout.tsx`. Ce choix ne dépend pas de `usePathname()`, qui renvoie l'URL d'origine en cas de rewrite. Sur la landing, `?verified=true` et `?error=…` (redirections de l'API après un lien de vérification) affichent un message.
 

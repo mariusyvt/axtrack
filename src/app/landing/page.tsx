@@ -5,28 +5,39 @@ import { CalendarDays, ChartColumn, ChevronRight, ListChecks, Smartphone, Timer 
 import LandingQrCode from "@/components/landing/LandingQrCode";
 import LandingStatus from "@/components/landing/LandingStatus";
 import LegalLinks from "@/components/legal/LegalLinks";
-import { getPublicAppUrl } from "@/utils/qr-code.utils";
-
-const TITLE = "AxTrack — Suivi de musculation";
-const DESCRIPTION =
-    "Planifie tes séances, détaille tes exercices et suis ta progression : séries, dégressifs, supersets, chrono et statistiques de la semaine.";
-
-const APP_URL = getPublicAppUrl();
+import { SITE_DESCRIPTION as DESCRIPTION, SITE_NAME, SITE_TITLE as TITLE, SITE_URL } from "@/utils/seo.utils";
 
 export const metadata: Metadata = {
-    ...(APP_URL && { metadataBase: new URL(APP_URL) }),
     title: TITLE,
     description: DESCRIPTION,
+    // Servie sur "/" (et toute URL de l'app hors smartphone) : une seule URL à indexer.
+    alternates: { canonical: "/" },
+    robots: { index: true, follow: true },
     // La landing (ordinateur, tablette) ne doit pas proposer l'installation de la PWA.
     manifest: null,
     openGraph: {
         title: TITLE,
         description: DESCRIPTION,
-        siteName: "AxTrack",
+        url: "/",
+        siteName: SITE_NAME,
         locale: "fr_FR",
         type: "website",
-        images: [{ url: "/icons/axtrack-512x512.png", width: 512, height: 512, alt: "AxTrack" }],
+        images: [{ url: "/icons/axtrack-512x512.png", width: 512, height: 512, alt: SITE_NAME }],
     },
+    twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: ["/icons/axtrack-512x512.png"] },
+};
+
+/** Données structurées (schema.org) : permettent à Google de comprendre qu'il s'agit d'une application. */
+const JSON_LD = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: SITE_NAME,
+    description: DESCRIPTION,
+    ...(SITE_URL && { url: SITE_URL, image: `${SITE_URL}/icons/axtrack-512x512.png` }),
+    applicationCategory: "HealthApplication",
+    operatingSystem: "iOS, Android",
+    inLanguage: "fr",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
 };
 
 const FEATURES = [
@@ -119,6 +130,11 @@ function PhonePreview() {
 export default function LandingPage() {
     return (
         <div className="landing">
+            <script
+                type="application/ld+json"
+                // Échappe "<" pour qu'aucune valeur ne puisse fermer la balise script.
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }}
+            />
             <header className="landing__header landing__container">
                 <Image src="/icons/axtrack-192x192.png" alt="" width={40} height={40} className="landing__logo" priority />
                 <span className="landing__brand">AxTrack</span>

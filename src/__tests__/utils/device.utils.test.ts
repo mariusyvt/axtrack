@@ -15,6 +15,13 @@ describe("shouldShowLanding", () => {
         expect(shouldShowLanding("/profile", "smarttv")).toBe(true);
     });
 
+    it("affiche la landing aux robots, même avec un UA smartphone (mobile-first)", () => {
+        expect(shouldShowLanding("/", "mobile", true)).toBe(true);
+        expect(shouldShowLanding("/workouts", undefined, true)).toBe(true);
+        expect(shouldShowLanding("/legal/cgu", "mobile", true)).toBe(false);
+        expect(shouldShowLanding("/robots.txt", "mobile", true)).toBe(false);
+    });
+
     it("ne remplace jamais les liens d'email, /offline, /legal, /landing ni les fichiers statiques", () => {
         for (const path of [
             "/verify-email",
@@ -31,6 +38,8 @@ describe("shouldShowLanding", () => {
             "/sw.js",
             "/manifest.json",
             "/favicon-32.png",
+            "/robots.txt",
+            "/sitemap.xml",
         ]) {
             expect(shouldShowLanding(path, undefined)).toBe(false);
         }
